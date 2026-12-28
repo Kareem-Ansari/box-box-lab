@@ -14,8 +14,14 @@ function chances(facts, driver) {
 }
 
 function reasons(facts, driver) {
-  const parts = driver.why.map((level, i) => `${facts.about.factors[i]} ${LEVELS[level]}`);
-  return parts.length ? ` Why: ${parts.join("; ")}.` : "";
+  // "name: effect", because the factor names are a mix of singular and plural.
+  const parts = driver.why.flatMap((level, i) =>
+    level ? [`${facts.about.factors[i]} (${LEVELS[level]})`] : [],
+  );
+  if (!driver.why.length) return "";
+  if (!parts.length) return " No single factor stands out.";
+  const rest = parts.length < driver.why.length ? " The other factors make little difference." : "";
+  return ` Why: ${parts.join(", ")}.${rest}`;
 }
 
 // Subjects no prediction covers, and attempts to give instructions.
@@ -36,7 +42,7 @@ function compare(facts, [ahead, behind]) {
   const differ = facts.about.factors.flatMap((factor, i) =>
     ahead.why[i] === behind.why[i]
       ? []
-      : [`${factor} ${LEVELS[ahead.why[i]]} for ${ahead.name} and ${LEVELS[behind.why[i]]} for ${behind.name}`],
+      : [`${factor} (${ahead.name}: ${LEVELS[ahead.why[i]]}; ${behind.name}: ${LEVELS[behind.why[i]]})`],
   );
   const reason = differ.length
     ? `The difference: ${differ.join("; ")}.`

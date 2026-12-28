@@ -85,7 +85,7 @@ test("invented or misplaced facts are caught", () => {
 });
 
 test("ready-made answers use only the facts", () => {
-  assert.match(readyAnswer("Why is Alpha favourite?", facts), /43% for winning.*Why: starting position helps a lot/);
+  assert.match(readyAnswer("Why is Alpha favourite?", facts), /43% for winning.*Why: starting position \(helps a lot\).*other factors make little difference/);
   assert.match(readyAnswer("How often is it right?", facts), /13 of 24/);
   assert.match(readyAnswer("Who won?", facts), /Bob Bravo won the race/);
   assert.equal(readyAnswer("What is the capital of France?", facts), UNKNOWN);
