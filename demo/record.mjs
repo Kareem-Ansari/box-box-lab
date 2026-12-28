@@ -22,7 +22,7 @@ const FRAMES = `${OUT}frames/`;
 const FPS = 30;
 const SIZE = { width: 1280, height: 720 };
 const SCALE = 1.5; // screenshots come out at 1920x1080
-const ZOOM = 1.8; // the site is a narrow column, so enlarge it to fill the frame
+const ZOOM = 1.6; // enlarges the page so that it fills the frame
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",

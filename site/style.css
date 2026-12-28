@@ -40,6 +40,17 @@ body {
   font: 1rem/1.5 system-ui, sans-serif;
 }
 
+/* Wide screens: a broader column and slightly larger text. */
+@media (min-width: 60rem) {
+  html {
+    font-size: 112.5%;
+  }
+
+  body {
+    max-width: 56rem;
+  }
+}
+
 h1,
 h2,
 p {
