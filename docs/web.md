@@ -24,6 +24,42 @@ reachable from your own computer only.
 
 `.github/workflows/pages.yml` puts `site/` on GitHub Pages every time `main` changes. It
 downloads the data, stops if any weekend failed, runs `web-export` and uploads `site/` only.
+## Automatic updates
+
+The same workflow also runs every hour. A first, short job asks whether TracingInsights or
+F1DB has published anything since the live site was built (`data/status.json` records what
+that was). Only then is the site rebuilt, which takes about eight minutes.
+
+| When | The page shows | Built from |
+|---|---|---|
+| Before practice | The next race and its qualifying date | F1DB calendar |
+| After practice | Predicted qualifying | Practice laps |
+| After qualifying | Race odds | Qualifying laps |
+| After F1DB's release | What happened, and updated scores | Official results |
+
+In 2026 the lap files arrived a median of 0.4 to 1.1 hours after a session's last lap began
+(worst case 3 hours), and F1DB released on the day of the race or the day after.
+
+**The qualifying order before the race is worked out from lap times** (`live.py`). Over 2025
+and 2026 it named the pole sitter in all 47 sessions and gave the exact official order in
+39. It does not know about grid penalties given afterwards, and the page says so. Once
+F1DB has the official grid, that is used.
+
+Things that can stop it:
+
+- TracingInsights is one volunteer project. If it is late or gives up, the page keeps showing
+  the last weekend it had.
+- A build fails, and the old site stays up, if any file is malformed. GitHub emails about it.
+- GitHub switches off scheduled workflows after 60 days with no activity in the repository.
+  It can happen over the winter: re-enable "Publish site" under Actions.
+- A driver that F1DB does not yet list for the season is left out until it does.
+
+The live site uses F1DB's newest release, which has no fixed checksum. It is fetched over
+HTTPS and refused if it has less than the pinned release. Backtests and the scores in
+`docs/` still use the pinned one.
+
+## Publishing, first time
+
 Pages must be switched on once: repository Settings, Pages, Source: GitHub Actions.
 
 GitHub Pages ignores `site/_headers`. The content security policy still applies because each
@@ -39,7 +75,9 @@ Every new page needs the same footer; a test checks the disclaimer and the terms
 | File | What it does |
 |---|---|
 | `boxbox/web.py` | Writes `model.json`: fitted numbers for the pit window |
-| `boxbox/web_predictions.py` | Writes `predictions.json`: past qualifying and race predictions and their scores |
+| `boxbox/web_predictions.py` | Writes `predictions.json`: qualifying and race predictions and their scores |
+| `boxbox/live.py` | The weekend in progress: who is in it and how they qualified |
+| `boxbox/sources.py` | Tells whether new data has been published since the last build |
 | `site/js/predictions.js` | The predictions page |
 | `site/js/models.js` | The name of every model |
 | `site/js/record.js`, `scores.js`, `models-page.js` | The score tables |
@@ -75,7 +113,7 @@ in `models.html` (settings, shares) are not checked, so update them with the mod
 - No driver picker: the models treat every driver and team the same.
 - No undercut number: the models ignore traffic and track position.
 - Weekends shown: 2024 to 2026. The models learn from 2018 (ratings from 2014).
-- No upcoming weekend: that needs the automatic data update, which is not built yet.
+- A weekend appears once it has practice laps, and is scored once F1DB has its result.
 - The race strategy advice (`recommend`) is not on the site.
 - Circuits offered are those raced in dry conditions in the last two seasons of data. This is
   not the official calendar.

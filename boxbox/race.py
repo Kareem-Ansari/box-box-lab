@@ -78,7 +78,8 @@ def features(race_results):
             car.new_season(car_kept)
             retirements.new_season(car_kept)
         blocks.append(describe(race, number, year, round_, driver, car, retirements))
-        record(race, driver, car, retirements)  # only after the race is described
+        if race["positionNumber"].notna().any():  # not a race still to be run
+            record(race, driver, car, retirements)  # only after the race is described
     return pd.concat(blocks, ignore_index=True)
 
 
@@ -154,7 +155,8 @@ def fit_predict(table, race, model):
     Returns (probabilities for each target, the fitted model).
     """
     columns = MODELS[model]
-    train = table[(table["race"] < race) & (table["year"] >= FIRST_TRAIN_YEAR)]
+    finished = table.groupby("race")["finish"].transform("count") > 0
+    train = table[(table["race"] < race) & (table["year"] >= FIRST_TRAIN_YEAR) & finished]
     test = table[table["race"] == race]
     weights = 0.5 ** ((race - train["race"].to_numpy()) / TRAIN_HALF_LIFE)
     mean, std = train[columns].mean().to_numpy(), train[columns].std().to_numpy()
@@ -182,10 +184,10 @@ def scores(actual, predicted):
     return log_loss, (actual - p) ** 2
 
 
-def walk_forward(table):
+def walk_forward(table, years=TEST_YEARS):
     """Predict every race of the test years using only the races before it."""
     blocks = []
-    for race in sorted(table[table["year"].isin(TEST_YEARS)]["race"].unique()):
+    for race in sorted(table[table["year"].isin(years)]["race"].unique()):
         keep = ["race", "year", "round", "driverId", "grid", "finish", *TARGETS]
         block = table[table["race"] == race][keep].copy()
         for model in MODELS:

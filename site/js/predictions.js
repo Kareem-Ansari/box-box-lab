@@ -1,4 +1,4 @@
-// The predictions page: pick a past weekend, see what was predicted and what happened.
+// The predictions page: pick a weekend, see what was predicted and what happened.
 
 import { element, card, shape } from "./dom.js";
 import { modelTag } from "./models.js";
@@ -88,7 +88,7 @@ function standings(view, part) {
     const under = [data.teams[entry.team], view.detail(entry)].filter(Boolean).join(" · ");
     return element(
       "tr",
-      driver === part.results[view.model].winner ? { class: "first" } : {},
+      driver === part.results[view.model]?.winner ? { class: "first" } : {},
       element("td", {}, String(i + 1)),
       element(
         "th",
@@ -107,7 +107,9 @@ function standings(view, part) {
   );
 }
 
-function verdict(view, { winner, favourite }) {
+function verdict(view, result) {
+  if (result === null) return "Not decided yet.";
+  const { winner, favourite } = result;
   if (favourite === 1) return "The model called it: they came 1st.";
   const first = winner === null ? "" : ` ${view.winner(data.drivers[winner])}`;
   return `${view.happened(favourite)}${first}`;
@@ -144,21 +146,58 @@ function show() {
     ...view.record(data.record),
   );
   if (!part) {
-    answer.replaceChildren(element("p", { class: "notice" }, "No prediction for this one."), record);
+    const why =
+      chosen.get("view") === "race" && weekend.quali && waiting(weekend)
+        ? "The race odds appear after qualifying, once the starting order is known."
+        : "No prediction for this one.";
+    answer.replaceChildren(element("p", { class: "notice" }, why), record);
     return;
   }
+  const unofficial = element(
+    "p",
+    { class: "notice" },
+    "The qualifying order here was worked out from lap times and is not yet official. " +
+      "Later grid penalties are not included.",
+  );
   answer.replaceChildren(
+    ...(weekend.provisional ? [unofficial] : []),
     headline(view, part),
     card(
       "Every driver",
       element(
         "p",
         { class: "note" },
-        "Listed in the order the model expected. The highlighted row is who really came first.",
+        part.results[view.model] === null
+          ? "Listed in the order the model expects."
+          : "Listed in the order the model expected. The highlighted row is who really came first.",
       ),
       element("div", { class: "scroll" }, standings(view, part)),
     ),
     record,
+  );
+}
+
+const waiting = (weekend) =>
+  [weekend.quali, weekend.race].some((part) => part && Object.values(part.results).includes(null));
+
+// What the page says above the choices: the weekend in progress, or the next one.
+function status() {
+  const latest = data.weekends.at(-1);
+  if (latest && waiting(latest)) {
+    return `Now showing: ${latest.name} ${latest.season}, predicted before the result was known.`;
+  }
+  const { next } = data;
+  if (!next) return "Every race so far is shown beside what really happened.";
+  const when = next.qualifying
+    ? `, with qualifying on ${new Date(next.qualifying).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })}`
+    : "";
+  return (
+    `Next race: ${next.name}${when}. Predictions appear after its first practice sessions. ` +
+    "Until then, see how the computer did on past races."
   );
 }
 
@@ -184,6 +223,7 @@ async function start() {
     show();
   });
   form.addEventListener("submit", (event) => event.preventDefault());
+  document.querySelector("#status").textContent = status();
   show();
   answer.setAttribute("aria-busy", "false");
 }

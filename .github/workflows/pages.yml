@@ -1,11 +1,14 @@
 name: Publish site
 
-# Merging to main puts the site online. A pull request that changes this file only builds it.
+# Merging to main puts the site online. Every hour it is also rebuilt, but only if new laps
+# or results have been published. A pull request that changes this file only builds it.
 on:
   push:
     branches: [main]
   pull_request:
     paths: [.github/workflows/pages.yml]
+  schedule:
+    - cron: "17 * * * *" # hourly; GitHub may start it late
   workflow_dispatch:
 
 permissions:
@@ -16,7 +19,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.sources.outputs.changed }}
+      fingerprint: ${{ steps.sources.outputs.fingerprint }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Install pinned packages
+        run: pip install --require-hashes -r requirements.txt
+      - name: Look for new data
+        id: sources
+        # Only the hourly run may skip the build. Everything else always builds.
+        env:
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+          STATUS_URL: https://kareem-ansari.github.io/box-box-lab/data/status.json
+        shell: bash
+        run: |
+          if [ "$SCHEDULED" = "true" ]; then
+            python -m boxbox sources --published "$STATUS_URL"
+          else
+            python -m boxbox sources
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -36,8 +70,11 @@ jobs:
             python -m boxbox "$command" | tee download.log
             grep -qx "Problems: 0" download.log
           done
-          python -m boxbox download-results
+          python -m boxbox download-results --latest
+          python -m boxbox download-qualifying
       - name: Build the site's data
+        env:
+          SOURCES_FINGERPRINT: ${{ needs.check.outputs.fingerprint }}
         run: python -m boxbox web-export
       # Only site/ is published. The downloaded data stays in data/ and is thrown away.
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
