@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Pit window · Box Box Lab</title>
+    <meta name="description" content="Unofficial race strategy estimates: when to stop for tyres." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="brand">Box Box Lab</p>
+      <h1>Pit window</h1>
+      <p class="intro">When should a car stop for new tyres, and when will the team do it?</p>
+    </header>
+
+    <main>
+      <noscript><p class="notice">This page needs JavaScript: the model runs in your browser.</p></noscript>
+      <p id="problem" class="notice" role="alert" hidden></p>
+
+      <form id="inputs" autocomplete="off" novalidate>
+        <fieldset class="choices mode">
+          <legend class="hidden">When</legend>
+          <label><input type="radio" name="mode" value="before" checked /><span>Before the race</span></label>
+          <label><input type="radio" name="mode" value="during" /><span>During the race</span></label>
+        </fieldset>
+
+        <label class="field">
+          <span>Race</span>
+          <select name="circuit"></select>
+        </label>
+
+        <div id="live" hidden>
+          <div class="row">
+            <div class="field">
+              <label for="lap">Lap now</label>
+              <div class="stepper">
+                <button type="button" data-step="-1" data-for="lap" aria-label="One lap earlier">−</button>
+                <input id="lap" name="lap" type="number" inputmode="numeric" min="1" value="15" />
+                <button type="button" data-step="1" data-for="lap" aria-label="One lap later">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="age">Laps on these tyres</label>
+              <div class="stepper">
+                <button type="button" data-step="-1" data-for="age" aria-label="One lap fewer">−</button>
+                <input id="age" name="age" type="number" inputmode="numeric" min="1" max="100" value="15" />
+                <button type="button" data-step="1" data-for="age" aria-label="One lap more">+</button>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="choices">
+            <legend>Tyre now</legend>
+            <label><input type="radio" name="compound" value="SOFT" /><span class="soft">Soft</span></label>
+            <label><input type="radio" name="compound" value="MEDIUM" checked /><span class="medium">Medium</span></label>
+            <label><input type="radio" name="compound" value="HARD" /><span class="hard">Hard</span></label>
+          </fieldset>
+
+          <fieldset class="choices">
+            <legend>Track</legend>
+            <label><input type="radio" name="track" value="green" checked /><span>Green</span></label>
+            <label><input type="radio" name="track" value="vsc" /><span>Virtual safety car</span></label>
+            <label><input type="radio" name="track" value="sc" /><span>Safety car</span></label>
+          </fieldset>
+
+          <fieldset class="choices">
+            <legend>Stops already made</legend>
+            <label><input type="radio" name="stops" value="0" checked /><span>0</span></label>
+            <label><input type="radio" name="stops" value="1" /><span>1</span></label>
+            <label><input type="radio" name="stops" value="2" /><span>2</span></label>
+            <label><input type="radio" name="stops" value="3" /><span>3</span></label>
+          </fieldset>
+
+          <fieldset class="choices" id="used" hidden>
+            <legend>Tyres raced earlier today</legend>
+            <label><input type="checkbox" name="used" value="SOFT" /><span class="soft">Soft</span></label>
+            <label><input type="checkbox" name="used" value="MEDIUM" /><span class="medium">Medium</span></label>
+            <label><input type="checkbox" name="used" value="HARD" /><span class="hard">Hard</span></label>
+          </fieldset>
+
+          <div class="row">
+            <label class="field">
+              <span>Gap to car ahead (seconds)</span>
+              <input name="gapAhead" type="number" inputmode="decimal" min="0" step="0.1" value="1.5" />
+            </label>
+            <label class="field">
+              <span>Gap to car behind (seconds)</span>
+              <input name="gapBehind" type="number" inputmode="decimal" min="0" step="0.1" value="1.5" />
+            </label>
+          </div>
+        </div>
+      </form>
+
+      <section id="answer" aria-live="polite" aria-busy="true">
+        <p class="status">Loading the model…</p>
+      </section>
+
+      <details class="about">
+        <summary>How far to trust this</summary>
+        <ul>
+          <li>How fast a tyre wears is hard to predict, so the range of good laps is wide.</li>
+          <li>Traffic and track position are ignored, so there is no undercut estimate yet.</li>
+          <li>Every driver and team is treated the same: team habits made no useful difference.</li>
+          <li>Dry races only. Rain and red flags are not covered.</li>
+          <li>At the start of a race, the model is no better than the usual stint length at naming the first stop lap.</li>
+        </ul>
+      </details>
+    </main>
+
+    <footer>
+      <p>This website is unofficial and is not associated in any way with the Formula 1 companies.</p>
+      <p>
+        Lap data:
+        <a href="https://github.com/TracingInsights" rel="noopener noreferrer">TracingInsights</a>
+        (MIT and Apache 2.0). Everything is calculated on your device.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -19,6 +19,7 @@ from boxbox import (
     strategy,
     tyre,
     tyre_backtest,
+    web,
 )
 
 
@@ -138,6 +139,7 @@ def build_parser():
     command.add_argument("--race", required=True, help='for example "Monaco Grand Prix"')
     command.add_argument("--year", type=int, help="default: the latest season with results")
     add("quali-backtest", "score the qualifying model", lambda args: quali_backtest.backtest())
+    add("web-export", "write the numbers the web page runs on", lambda args: web.export())
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 
