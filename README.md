@@ -11,9 +11,10 @@ championships, on a free static site. Work in progress.
 | Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
 | Strategy advice per driver after qualifying | First version, see [docs/strategy.md](docs/strategy.md) |
 | Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
-| Web pages: predictions, pit stops, how it works | First version, see [docs/web.md](docs/web.md) |
+| Web pages: predictions, pit stops, scorecard, models | First version, see [docs/web.md](docs/web.md) |
 | Automatic updates each race weekend | Built, see [docs/web.md](docs/web.md) |
 | Drivers' and teams' championship odds | First version, see [docs/championship.md](docs/championship.md) |
+| Ask a question about a prediction | Built, not switched on, see [docs/assistant.md](docs/assistant.md) |
 
 ## Run
 

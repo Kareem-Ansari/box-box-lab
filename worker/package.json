@@ -1,0 +1,13 @@
+{
+  "name": "boxbox-ask",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "eval": "node eval/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

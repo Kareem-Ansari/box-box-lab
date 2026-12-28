@@ -35,6 +35,13 @@ PRIOR_WEIGHT = 2.0  # how many races the assumption is worth
 RIDGE = 1.0
 
 TEST_YEARS = [2024, 2025, 2026]
+# What a driver's chance is made of, for explaining it in words.
+FACTORS = {
+    "start": ["log_grid", "grid"],
+    "driver": ["driver"],
+    "car": ["car"],
+    "reliability": ["car_dnf"],
+}
 TARGETS = {"win": 1, "podium": 3, "points": 10}  # how many drivers achieve each
 MODELS = {
     "grid": ["log_grid", "grid"],
@@ -177,6 +184,13 @@ def fit_predict(table, race, model):
     return odds, fitted
 
 
+def contributions(rows, fitted, target="win"):
+    """How much each factor pushes each driver's chance up or down (log odds)."""
+    scaled = (rows[fitted["features"]] - fitted["mean"]) / fitted["std"]
+    parts = scaled * fitted["coef"][target][1:]  # the first coefficient is the intercept
+    return pd.DataFrame({name: parts[inputs].sum(axis=1) for name, inputs in FACTORS.items()})
+
+
 def scores(actual, predicted):
     """Log loss and Brier score of each prediction. Lower is better."""
     p = np.clip(predicted, 1e-6, 1 - 1e-6)
@@ -191,9 +205,12 @@ def walk_forward(table, years=TEST_YEARS):
         keep = ["race", "year", "round", "driverId", "grid", "finish", *TARGETS]
         block = table[table["race"] == race][keep].copy()
         for model in MODELS:
-            odds, _ = fit_predict(table, race, model)
+            odds, fitted = fit_predict(table, race, model)
             for target in TARGETS:
                 block[f"p_{target}_{model}"] = odds[target]
+            if model == "rating":
+                for name, part in contributions(table[table["race"] == race], fitted).items():
+                    block[f"why_{name}"] = part
         blocks.append(block)
     return pd.concat(blocks, ignore_index=True)
 

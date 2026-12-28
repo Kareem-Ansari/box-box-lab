@@ -1,0 +1,22 @@
+// The assistant's Cloudflare Worker. Deploy steps are in docs/assistant.md.
+// Keep the account on the free plan with no payment card: at the limit it stops, not bills.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boxbox-ask",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "preview_urls": false,
+  "send_metrics": false,
+  // Questions are not logged.
+  "observability": { "enabled": false },
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://kareem-ansari.github.io",
+    "DATA_URL": "https://kareem-ansari.github.io/box-box-lab/data/predictions.json",
+    // Chosen by the accuracy test: see docs/assistant.md.
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it"
+  }
+}
