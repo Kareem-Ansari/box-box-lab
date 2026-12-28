@@ -26,6 +26,12 @@ reachable from your own computer only.
 
 `.github/workflows/pages.yml` puts `site/` on GitHub Pages every time `main` changes. It
 downloads the data, stops if any weekend failed, runs `web-export` and uploads `site/` only.
+A download that fails is retried for about three minutes per file. Downloaded weekends are
+kept between builds in GitHub's cache, so a build fetches only new ones and the season being
+raced. A correction upstream to an older season is picked up when the cache is renewed: when
+`laps.py` or the packages change, after a week unused, or by deleting it under Actions, Caches.
+The checks on downloaded data are the same, and a build with any problem is not published.
+
 ## Automatic updates
 
 The same workflow also runs every hour. A first, short job asks whether TracingInsights or
