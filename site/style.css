@@ -652,3 +652,181 @@ h3 {
     width: 4.25rem;
   }
 }
+
+/* Scorecard page */
+
+#inputs .field {
+  max-width: 14rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two classes, to beat the indent that lists in cards get. */
+.card ul.tiles {
+  padding: 0;
+}
+
+.tile {
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.tile h3 {
+  margin: 0;
+  min-height: 3rem;
+  font-size: 0.85rem;
+}
+
+.tile p {
+  margin: 0;
+}
+
+.tile .headline {
+  font-size: 1.8rem;
+}
+
+.tile .note {
+  font-size: 0.75rem;
+}
+
+.verdict {
+  font-weight: 700;
+}
+
+.verdict.ahead,
+.hit-words {
+  color: var(--good);
+}
+
+.verdict.behind,
+.verdict.unsure {
+  color: var(--accent);
+}
+
+figure {
+  margin: 1rem 0 0;
+}
+
+figcaption {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.plots figure {
+  width: 100%;
+  max-width: 18rem;
+}
+
+svg.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0 1rem;
+}
+
+.plot .tick {
+  fill: var(--quiet);
+  font-size: 9px;
+}
+
+.plot .grid {
+  stroke: var(--line);
+}
+
+.plot .zero {
+  stroke: var(--text);
+}
+
+.plot .divider,
+.plot .perfect {
+  stroke: var(--quiet);
+  stroke-dasharray: 3 3;
+}
+
+.plot .lead {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.plot .end,
+.plot .dot {
+  fill: var(--accent);
+}
+
+.plot .dot.few {
+  fill: var(--card);
+  stroke: var(--accent);
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.strip li {
+  width: 1.2rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  color: var(--quiet);
+}
+
+.strip li.hit {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--card);
+  font-weight: 700;
+}
+
+.races th,
+.races td {
+  text-align: left;
+}
+
+.races .under {
+  display: block;
+  font-size: 0.8rem;
+}
+
+details > summary {
+  cursor: pointer;
+}
+
+details details > summary,
+.card details > summary {
+  padding: 0.35rem 0;
+}
+
+@media (max-width: 30rem) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .tile h3 {
+    min-height: 0;
+  }
+
+  nav {
+    gap: 0 1rem;
+  }
+}
