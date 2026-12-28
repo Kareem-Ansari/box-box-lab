@@ -1,11 +1,12 @@
 # Web page
 
-A static site with three pages:
+A static site with four pages:
 
 | Page | Shows |
 |---|---|
 | `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
+| `terms.html` | Terms, disclaimer, privacy and how to ask for removal |
 | `models.html` | Which model makes each prediction, how it works and how often it was right |
 
 ## Run it
@@ -18,6 +19,20 @@ A static site with three pages:
 
 Then open http://127.0.0.1:8000. Stop the server with Ctrl+C. `--bind 127.0.0.1` keeps it
 reachable from your own computer only.
+
+## Publishing
+
+`.github/workflows/pages.yml` puts `site/` on GitHub Pages every time `main` changes. It
+downloads the data, stops if any weekend failed, runs `web-export` and uploads `site/` only.
+Pages must be switched on once: repository Settings, Pages, Source: GitHub Actions.
+
+GitHub Pages ignores `site/_headers`. The content security policy still applies because each
+page repeats it in a `meta` tag, but `frame-ancestors` and the other headers do not.
+
+To take the site offline: Settings, Pages, "Unpublish site", and disable the "Publish site"
+workflow under Actions so the next merge does not bring it back.
+
+Every new page needs the same footer; a test checks the disclaimer and the terms link.
 
 ## Parts
 
@@ -62,8 +77,8 @@ The numbers written as text in `models.html` (pit window scores) are copied from
 - The race strategy advice (`recommend`) is not on the site.
 - Circuits offered are those raced in dry conditions in the last two seasons of data. This is
   not the official calendar.
-- Neither data file is committed, because both are built from the lap data. Publishing the
-  site means deciding that first.
+- Neither data file is committed, because both are built from the lap data. The publishing
+  workflow builds them afresh.
 
 ## Data terms (checked December 2026)
 
