@@ -20,6 +20,7 @@ from boxbox import (
     tyre,
     tyre_backtest,
     web,
+    web_predictions,
 )
 
 
@@ -82,6 +83,14 @@ def quali_predict(args):
     rows = quali.load()
     year = args.year or int(rows["season"].max())
     quali.describe(rows, year, args.race)
+
+
+def web_export(args):
+    web.export()
+    print("Predicting past weekends for the web page (a few minutes).")
+    content = web_predictions.build()
+    web.write_json(content, web.OUT.with_name("predictions.json"))
+    print(f"Wrote {len(content['weekends'])} weekends to {web.OUT.with_name('predictions.json')}.")
 
 
 def add_car_options(command, need_compound):
@@ -161,7 +170,7 @@ def build_parser():
     command.add_argument("--race", required=True, help='for example "Monaco Grand Prix"')
     command.add_argument("--year", type=int, help="default: the latest season with results")
     add("quali-backtest", "score the qualifying model", lambda args: quali_backtest.backtest())
-    add("web-export", "write the numbers the web page runs on", lambda args: web.export())
+    add("web-export", "write the data the web pages read", web_export)
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 

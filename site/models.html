@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>How it works · Box Box Lab</title>
+    <meta name="description" content="How each prediction model works and how often it has been right." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/models-page.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="brand">Box Box Lab</p>
+      <nav aria-label="Pages"><a href="index.html">Predictions</a><a href="pit.html">Pit stops</a><a href="models.html" aria-current="page">How it works</a></nav>
+      <h1>How it works</h1>
+      <p class="intro">Which model makes each prediction, and how often it has been right.</p>
+    </header>
+
+    <main>
+      <p class="notice">
+        A model is a rule, learned from past races, that turns what is known into a guess. It
+        gives chances, not certainties: a 25% favourite should lose three times in four.
+      </p>
+      <section class="card" id="practice-form">
+        <h2>Qualifying: practice and recent form</h2>
+        <p>Looks at how fast each driver and team were in this weekend's practice, and how they qualified lately. Adds those up, with practice counting most.</p>
+        <details>
+          <summary>For the curious</summary>
+          <p>A practice lap is the driver's best three sectors added together, compared with the middle of the field. The prediction is a weighted sum of four numbers, fitted on earlier seasons only, using absolute error so that crashes and rain do not dominate. The weights below are fitted on every season, to show roughly what matters.</p><p>Chances come from adding the model's past misses to its expected times 20,000 times and counting who finishes where.</p><p>A gradient-boosted tree model (LightGBM) with up to twelve inputs was no better on 2019 to 2024, so the simple sum is used. It cannot see rain, upgrades or engine settings.</p><div id="quali-weights"></div><div id="quali-record"></div>
+        </details>
+      </section>
+      <section class="card" id="grid-ratings">
+        <h2>Race: starting position and ratings</h2>
+        <p>Starts from where each driver lines up, then adjusts for how well the driver and car have done lately, and how often the car breaks down.</p>
+        <details>
+          <summary>For the curious</summary>
+          <p>Three logistic regressions (win, podium, points), refitted before every race on 2018 onwards with recent races counting more. The chances are then adjusted so each race has one winner, three podium places and ten points places.</p><p>The comparison model sees only the starting position. Log loss punishes confident wrong answers; a range below zero means the model is better.</p><p>Random forests, boosted trees, a neural net and a ranking model were also tried. None was clearly better on both periods tested. It ignores weather, tyres, pit stops and safety cars.</p><div id="race-record"></div><div id="race-scores"></div>
+        </details>
+      </section>
+      <section class="card" id="strategy-search">
+        <h2>Pit stops: strategy search</h2>
+        <p>Works out the total time of every sensible plan for when to stop and which tyre to fit, and picks the quickest.</p>
+        <details>
+          <summary>For the curious</summary>
+          <p>It works backwards from the last lap over every tyre, age and track state, with safety cars arriving at random at the usual rate. It repeats this for 200 possible tyre wear rates, because wear is hard to predict, which gives the range of good laps.</p><p>It ignores traffic and track position, and treats every driver and team the same.</p>
+        </details>
+      </section>
+      <section class="card" id="likely-stop">
+        <h2>Pit stops: what the team will probably do</h2>
+        <p>Learned from thousands of past stops: how likely a team is to call the car in, given its tyres, the gaps around it and the safety car.</p>
+        <details>
+          <summary>For the curious</summary>
+          <p>A logistic regression. On 2025 and 2026, at saying whether a car stops within 3 laps, it scored a Brier score of 0.071 against 0.078 for a model that only knows tyre age (lower is better). Boosted trees scored about the same.</p><p>At the start of a race it is no better than usual tyre life at naming the first stop lap.</p>
+        </details>
+      </section>
+      <section class="card" id="usual-stint">
+        <h2>Pit stops: usual tyre life</h2>
+        <p>How long a tyre normally stays on at this track. Shown before the race, where the fancier model does no better.</p>
+        <details>
+          <summary>For the curious</summary>
+          <p>On 2025 and 2026 it missed the first stop by 8.3 laps on average, against 7.7 for the likely-stop model. The difference is too small to be sure of.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p>This website is unofficial and is not associated in any way with the Formula 1 companies.</p>
+      <p>
+        Results: <a href="https://github.com/f1db/f1db" rel="noopener noreferrer">F1DB</a>,
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>;
+        the predictions are our own calculations from them. Lap data:
+        <a href="https://github.com/TracingInsights" rel="noopener noreferrer">TracingInsights</a>
+        (MIT and Apache 2.0).
+      </p>
+    </footer>
+  </body>
+</html>

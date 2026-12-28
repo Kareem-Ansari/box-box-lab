@@ -11,7 +11,7 @@ championships, on a free static site. Work in progress.
 | Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
 | Strategy advice per driver after qualifying | First version, see [docs/strategy.md](docs/strategy.md) |
 | Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
-| Web page for the pit window | First version, on your computer only, see [docs/web.md](docs/web.md) |
+| Web pages: predictions, pit stops, how it works | First version, on your computer only, see [docs/web.md](docs/web.md) |
 | Championships | Not built yet |
 
 ## Run
@@ -32,7 +32,8 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
     python -m boxbox likely-stop --race "Bahrain Grand Prix" --compound MEDIUM
     python -m boxbox pit-backtest        # score the pit models (several minutes)
 
-    python -m boxbox web-export          # numbers for the web page, to site/data/
+    python -m boxbox web-export          # data for the web pages, to site/data/ (needs
+                                         # download-practice and download-results)
     python -m http.server -d site --bind 127.0.0.1 8000   # then open http://127.0.0.1:8000
 
     python -m boxbox download-results    # race results to data/
@@ -52,8 +53,8 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
 
     boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, circuits.py,
                 strategy.py, stops.py, pit_backtest.py, race.py, pace.py, overtaking.py,
-                racesim.py, recommend*.py, quali*.py, web.py, __main__.py
-    site/       the web page: plain HTML, CSS and JavaScript, no packages or build step
+                racesim.py, recommend*.py, quali*.py, web*.py, __main__.py
+    site/       the web pages: plain HTML, CSS and JavaScript, no packages or build step
     tests/      checks for the downloads, cleaning and models
     docs/       how each model works and how well it does
 

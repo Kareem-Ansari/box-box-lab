@@ -42,7 +42,6 @@ body {
 
 h1,
 h2,
-h3,
 p {
   margin: 0 0 0.5rem;
 }
@@ -84,6 +83,25 @@ footer {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0.25rem 0 1rem;
+}
+
+nav a {
+  padding: 0.5rem 0;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+nav a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 0 -3px var(--accent);
 }
 
 form,
@@ -376,6 +394,7 @@ dd {
   vertical-align: -0.05rem;
 }
 
+.card summary,
 .about summary {
   cursor: pointer;
   min-height: 2.75rem;
@@ -403,4 +422,140 @@ table.history {
 
 .history th:first-child {
   text-align: left;
+}
+
+.card summary {
+  min-height: 1.5rem;
+}
+
+.card[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.words dt {
+  font-weight: 700;
+  color: var(--text);
+}
+
+dl.words {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.words dd {
+  margin-bottom: 0.5rem;
+  text-align: left;
+  font-weight: 400;
+}
+
+.model-tag {
+  margin: 0.75rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--quiet);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings th,
+.standings td,
+.record th,
+.record td {
+  padding: 0.35rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+
+.standings thead th,
+.record thead th {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.standings th:nth-child(2),
+.standings td:first-child,
+.record th:first-child {
+  text-align: left;
+}
+
+.standings tbody th,
+.record tbody th {
+  font-weight: 400;
+}
+
+.standings .under {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--quiet);
+}
+
+.standings .chance {
+  width: 3.2rem;
+  font-size: 0.9rem;
+}
+
+.chance svg {
+  display: block;
+  width: 100%;
+  height: 0.25rem;
+  margin-top: 0.15rem;
+}
+
+.standings tr.first {
+  box-shadow: inset 3px 0 var(--good);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.record {
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.record caption {
+  text-align: left;
+  font-weight: 700;
+}
+
+.row.season {
+  grid-template-columns: 7rem 1fr;
+}
+
+@media (max-width: 24rem) {
+  body {
+    padding: 0.5rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+  }
+
+  .standings {
+    font-size: 0.85rem;
+  }
+
+  .standings .chance {
+    width: 2.5rem;
+    font-size: 0.8rem;
+  }
+
+  .row.season {
+    grid-template-columns: 1fr;
+  }
+
+  /* The row numbers give way, so the result column stays on screen. */
+  .standings th:first-child,
+  .standings td:first-child {
+    display: none;
+  }
 }

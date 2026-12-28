@@ -41,6 +41,7 @@ def walk_forward(rows, practice):
         earlier = rows[rows["season"] < season]
         fitted = {name: quali.fit(earlier, inputs) for name, inputs in MODELS.items()}
         for _, here in rows[rows["season"] == season].groupby("round"):
+            here = here.sort_values("drv")  # the rows arrive in finishing order
             block = here[["season", "round", "race", "drv", "position"]].copy()
             block["score_practice"] = here["last"].fillna(np.inf)
             for name, (weights, misses) in fitted.items():
