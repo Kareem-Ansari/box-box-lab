@@ -1,0 +1,715 @@
+{
+  "quali-places": {
+    "doc": "docs/qualifying.md",
+    "caption": "Average places each driver was off by (lower is better)",
+    "columns": [
+      {
+        "label": "2019–24",
+        "key": [
+          "2019-24"
+        ],
+        "cell": 2
+      },
+      {
+        "label": "2025",
+        "key": [
+          "2025"
+        ],
+        "cell": 2
+      },
+      {
+        "label": "2026",
+        "key": [
+          "2026"
+        ],
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Weighted sum",
+        "use": true,
+        "values": [
+          "2.70",
+          "3.13",
+          "1.99"
+        ],
+        "key": [
+          "model"
+        ]
+      },
+      {
+        "name": "Recent qualifying form",
+        "values": [
+          "3.07",
+          "3.32",
+          "2.58"
+        ],
+        "key": [
+          "recent qualifying form"
+        ]
+      },
+      {
+        "name": "Last practice order",
+        "values": [
+          "3.13",
+          "3.58",
+          "2.22"
+        ],
+        "key": [
+          "last practice order"
+        ]
+      }
+    ]
+  },
+  "race-win": {
+    "doc": "docs/race-model.md",
+    "caption": "Win: log loss (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "header": "2020-24, 107 races",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "header": "2025-26, 47 races, checked once",
+        "cell": 1
+      }
+    ],
+    "rows": [
+      {
+        "name": "Logistic regression",
+        "use": true,
+        "values": [
+          "0.101",
+          "0.088"
+        ],
+        "key": [
+          "Current model"
+        ]
+      },
+      {
+        "name": "Logistic regression, more inputs",
+        "values": [
+          "0.101",
+          null
+        ],
+        "key": [
+          "Same model type with the extra inputs"
+        ]
+      },
+      {
+        "name": "Boosted trees",
+        "values": [
+          "0.103",
+          null
+        ],
+        "key": [
+          "Boosted trees, extra inputs"
+        ]
+      },
+      {
+        "name": "Random forest",
+        "values": [
+          "0.103",
+          null
+        ],
+        "key": [
+          "Random forest, extra inputs"
+        ]
+      },
+      {
+        "name": "Neural net",
+        "values": [
+          "0.111",
+          "0.100"
+        ],
+        "key": [
+          "Neural net, extra inputs"
+        ]
+      },
+      {
+        "name": "Plackett-Luce ranking",
+        "values": [
+          "0.127",
+          null
+        ],
+        "key": [
+          "Ranking model (Plackett-Luce), current inputs"
+        ]
+      },
+      {
+        "name": "Average of logistic and forest",
+        "values": [
+          "0.100",
+          "0.088"
+        ],
+        "key": [
+          "Average of current type and random forest, extra inputs"
+        ]
+      }
+    ]
+  },
+  "race-podium": {
+    "doc": "docs/race-model.md",
+    "caption": "Podium: log loss (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "header": "2020-24, 107 races",
+        "cell": 2
+      },
+      {
+        "label": "2025–26",
+        "header": "2025-26, 47 races, checked once",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Logistic regression",
+        "use": true,
+        "values": [
+          "0.222",
+          "0.204"
+        ],
+        "key": [
+          "Current model"
+        ]
+      },
+      {
+        "name": "Logistic regression, more inputs",
+        "values": [
+          "0.221",
+          null
+        ],
+        "key": [
+          "Same model type with the extra inputs"
+        ]
+      },
+      {
+        "name": "Boosted trees",
+        "values": [
+          "0.228",
+          null
+        ],
+        "key": [
+          "Boosted trees, extra inputs"
+        ]
+      },
+      {
+        "name": "Random forest",
+        "values": [
+          "0.224",
+          null
+        ],
+        "key": [
+          "Random forest, extra inputs"
+        ]
+      },
+      {
+        "name": "Neural net",
+        "values": [
+          "0.224",
+          "0.210"
+        ],
+        "key": [
+          "Neural net, extra inputs"
+        ]
+      },
+      {
+        "name": "Plackett-Luce ranking",
+        "values": [
+          "0.250",
+          null
+        ],
+        "key": [
+          "Ranking model (Plackett-Luce), current inputs"
+        ]
+      },
+      {
+        "name": "Average of logistic and forest",
+        "values": [
+          "0.219",
+          "0.196"
+        ],
+        "key": [
+          "Average of current type and random forest, extra inputs"
+        ]
+      }
+    ]
+  },
+  "race-points": {
+    "doc": "docs/race-model.md",
+    "caption": "Points: log loss (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "header": "2020-24, 107 races",
+        "cell": 3
+      },
+      {
+        "label": "2025–26",
+        "header": "2025-26, 47 races, checked once",
+        "cell": 3
+      }
+    ],
+    "rows": [
+      {
+        "name": "Logistic regression",
+        "use": true,
+        "values": [
+          "0.461",
+          "0.475"
+        ],
+        "key": [
+          "Current model"
+        ]
+      },
+      {
+        "name": "Logistic regression, more inputs",
+        "values": [
+          "0.460",
+          null
+        ],
+        "key": [
+          "Same model type with the extra inputs"
+        ]
+      },
+      {
+        "name": "Boosted trees",
+        "values": [
+          "0.464",
+          null
+        ],
+        "key": [
+          "Boosted trees, extra inputs"
+        ]
+      },
+      {
+        "name": "Random forest",
+        "values": [
+          "0.463",
+          null
+        ],
+        "key": [
+          "Random forest, extra inputs"
+        ]
+      },
+      {
+        "name": "Neural net",
+        "values": [
+          "0.453",
+          "0.465"
+        ],
+        "key": [
+          "Neural net, extra inputs"
+        ]
+      },
+      {
+        "name": "Plackett-Luce ranking",
+        "values": [
+          "0.488",
+          null
+        ],
+        "key": [
+          "Ranking model (Plackett-Luce), current inputs"
+        ]
+      },
+      {
+        "name": "Average of logistic and forest",
+        "values": [
+          "0.458",
+          "0.461"
+        ],
+        "key": [
+          "Average of current type and random forest, extra inputs"
+        ]
+      }
+    ]
+  },
+  "tyre": {
+    "doc": "docs/tyre-model.md",
+    "caption": "Average miss in seconds per lap (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "header": "Model",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "header": "Model",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Circuit history",
+        "use": true,
+        "values": [
+          "0.370",
+          "0.376"
+        ],
+        "key": [
+          "Circuit history (this model)"
+        ]
+      },
+      {
+        "name": "No wear at all",
+        "values": [
+          "0.386",
+          "0.378"
+        ],
+        "key": [
+          "Flat stint (no change)"
+        ]
+      },
+      {
+        "name": "Same race last year",
+        "values": [
+          "0.380",
+          "0.383"
+        ],
+        "key": [
+          "Same race last year (plan's baseline)"
+        ]
+      },
+      {
+        "name": "Plus practice long runs",
+        "values": [
+          "0.364",
+          "0.385"
+        ],
+        "key": [
+          "Circuit history + practice long runs (not used)"
+        ]
+      },
+      {
+        "name": "Smooth curve",
+        "values": [
+          "0.3670",
+          null
+        ],
+        "key": [
+          "Smooth curve over the race lap and tyre age"
+        ],
+        "only": {
+          "header": "Model",
+          "cell": 1
+        }
+      },
+      {
+        "name": "Neural net",
+        "values": [
+          "0.3678",
+          null
+        ],
+        "key": [
+          "Neural net on single laps"
+        ],
+        "only": {
+          "header": "Model",
+          "cell": 1
+        }
+      },
+      {
+        "name": "Bayesian model",
+        "values": [
+          "0.3697",
+          null
+        ],
+        "key": [
+          "Bayesian model sharing strength across tracks and tyres"
+        ],
+        "only": {
+          "header": "Model",
+          "cell": 1
+        }
+      },
+      {
+        "name": "Boosted trees, single laps",
+        "values": [
+          "0.3708",
+          null
+        ],
+        "key": [
+          "Boosted trees, tyre age only, on single laps"
+        ],
+        "only": {
+          "header": "Model",
+          "cell": 1
+        }
+      },
+      {
+        "name": "Random forest",
+        "values": [
+          "0.3739",
+          null
+        ],
+        "key": [
+          "Random forest on wear per race"
+        ],
+        "only": {
+          "header": "Model",
+          "cell": 1
+        }
+      },
+      {
+        "name": "Boosted trees, per race",
+        "values": [
+          "0.3745 to 0.3787",
+          null
+        ],
+        "key": [
+          "Boosted trees (LightGBM) on wear per race"
+        ],
+        "only": {
+          "header": "Model",
+          "cell": 1
+        }
+      }
+    ]
+  },
+  "stop-brier": {
+    "doc": "docs/pit-window.md",
+    "caption": "Stops within 3 laps: Brier score (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Logistic regression",
+        "use": true,
+        "values": [
+          "0.0730",
+          "0.0706"
+        ],
+        "key": [
+          "Pits within 3 laps, Brier score: model / baseline (lower is better)"
+        ],
+        "part": 0
+      },
+      {
+        "name": "Tyre age alone",
+        "values": [
+          "0.0800",
+          "0.0783"
+        ],
+        "key": [
+          "Pits within 3 laps, Brier score: model / baseline (lower is better)"
+        ],
+        "part": 1
+      }
+    ]
+  },
+  "stop-auc": {
+    "doc": "docs/pit-window.md",
+    "caption": "Stops within 3 laps: AUC (higher is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Logistic regression",
+        "use": true,
+        "values": [
+          "0.815",
+          "0.800"
+        ],
+        "key": [
+          "Same, AUC: model / baseline (higher is better)"
+        ],
+        "part": 0
+      },
+      {
+        "name": "Tyre age alone",
+        "values": [
+          "0.709",
+          "0.687"
+        ],
+        "key": [
+          "Same, AUC: model / baseline (higher is better)"
+        ],
+        "part": 1
+      }
+    ]
+  },
+  "first-stop": {
+    "doc": "docs/pit-window.md",
+    "caption": "First stop, average miss in laps (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Usual stint length",
+        "use": true,
+        "values": [
+          "7.68",
+          "8.29"
+        ],
+        "key": [
+          "First stop, average miss in laps: usual stint length"
+        ]
+      },
+      {
+        "name": "Likely-stop model",
+        "values": [
+          "8.05",
+          "7.71"
+        ],
+        "key": [
+          "First stop, average miss in laps: likely-stop model"
+        ]
+      },
+      {
+        "name": "Best plan from the search",
+        "values": [
+          "8.82",
+          "8.67"
+        ],
+        "key": [
+          "First stop, average miss in laps: best plan"
+        ]
+      }
+    ]
+  },
+  "sim-position": {
+    "doc": "docs/strategy.md",
+    "caption": "Average miss in finishing position (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Race simulator",
+        "use": true,
+        "values": [
+          "2.45",
+          "2.54"
+        ],
+        "key": [
+          "Average miss in finishing position: simulator"
+        ]
+      },
+      {
+        "name": "Finishes where it started",
+        "values": [
+          "2.92",
+          "2.74"
+        ],
+        "key": [
+          "Same: \"finishes where they started\""
+        ]
+      }
+    ]
+  },
+  "sim-win": {
+    "doc": "docs/strategy.md",
+    "caption": "Win chance: Brier score (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Race simulator",
+        "use": true,
+        "values": [
+          "0.029",
+          "0.027"
+        ],
+        "key": [
+          "Win chance, Brier score: simulator / grid history (lower is better)"
+        ],
+        "part": 0
+      },
+      {
+        "name": "History of each grid slot",
+        "values": [
+          "0.034",
+          "0.026"
+        ],
+        "key": [
+          "Win chance, Brier score: simulator / grid history (lower is better)"
+        ],
+        "part": 1
+      }
+    ]
+  },
+  "sim-podium": {
+    "doc": "docs/strategy.md",
+    "caption": "Podium chance: Brier score (lower is better)",
+    "columns": [
+      {
+        "label": "2020–24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "cell": 2
+      }
+    ],
+    "rows": [
+      {
+        "name": "Race simulator",
+        "use": true,
+        "values": [
+          "0.065",
+          "0.059"
+        ],
+        "key": [
+          "Podium chance, Brier score: simulator / grid history"
+        ],
+        "part": 0
+      },
+      {
+        "name": "History of each grid slot",
+        "values": [
+          "0.072",
+          "0.062"
+        ],
+        "key": [
+          "Podium chance, Brier score: simulator / grid history"
+        ],
+        "part": 1
+      }
+    ]
+  }
+}

@@ -8,8 +8,8 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>How it works · Box Box Lab</title>
-    <meta name="description" content="How each prediction model works and how often it has been right." />
+    <title>Models · Box Box Lab</title>
+    <meta name="description" content="Every prediction model side by side: results, strengths, weaknesses and the maths." />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/models-page.js"></script>
@@ -17,54 +17,254 @@
   <body>
     <header>
       <p class="brand">Box Box Lab</p>
-      <nav aria-label="Pages"><a href="index.html">Predictions</a><a href="pit.html">Pit stops</a><a href="models.html" aria-current="page">How it works</a></nav>
-      <h1>How it works</h1>
-      <p class="intro">Which model makes each prediction, and how often it has been right.</p>
+      <nav aria-label="Pages"><a href="index.html">Predictions</a><a href="pit.html">Pit stops</a><a href="models.html" aria-current="page">Models</a></nav>
+      <h1>The models</h1>
+      <p class="intro">What each one does, how often it has been right, and what else was tried.</p>
     </header>
 
     <main>
+      <noscript><p class="notice">This page needs JavaScript to show the score tables.</p></noscript>
       <p class="notice">
         A model is a rule, learned from past races, that turns what is known into a guess. It
         gives chances, not certainties: a 25% favourite should lose three times in four.
       </p>
+
+      <section class="card">
+        <h2>At a glance</h2>
+        <div class="scroll">
+          <table class="glance">
+            <thead>
+              <tr><th scope="col">Question</th><th scope="col">Model used</th><th scope="col">Against a simple guess</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><a href="#practice-form">Fastest in qualifying</a></th><td>Weighted sum</td><td>Better, though not tested for luck</td></tr>
+              <tr><th scope="row"><a href="#grid-ratings">Race result</a></th><td>Logistic regression</td><td>Better for podium and points, not the winner</td></tr>
+              <tr><th scope="row"><a href="#tyre-wear">Tyre wear</a></th><td>Circuit history</td><td>Not clearly better</td></tr>
+              <tr><th scope="row"><a href="#strategy-search">Best lap to stop</a></th><td>Exact search</td><td>Cannot be checked directly</td></tr>
+              <tr><th scope="row"><a href="#likely-stop">Team’s next stop</a></th><td>Logistic regression</td><td>Better during the race, not at the start</td></tr>
+              <tr><th scope="row"><a href="#simulator">Whole race</a></th><td>Simulator</td><td>Better on 2020–24, not clearly on 2025–26</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="card">
+        <summary>How to read the scores</summary>
+        <dl class="words">
+          <dt>Testing on the past</dt><dd>Each race is predicted using only what was known before it, then compared with what happened.</dd>
+          <dt>Two periods</dt><dd>Choices were mostly made on the older seasons, so 2025 and 2026 are the fairer test. They have still been looked at several times.</dd>
+          <dt>Average miss</dt><dd>How far off the guess was, in places, laps or seconds. Lower is better.</dd>
+          <dt>Brier score and log loss</dt><dd>How far chances were from what happened. Lower is better. Log loss punishes a confident wrong answer harder.</dd>
+          <dt>Clearly better</dt><dd>The gain is bigger than luck would explain: its 95% range, from reshuffling whole races, does not include zero.</dd>
+        </dl>
+        <p>Scores for different questions are on different scales, so compare only within one table.</p>
+        <p>For a chance <em>p</em> of something that either happened (<em>y</em> = 1) or did not (<em>y</em> = 0), averaged over <em>N</em> cases:</p>
+<div class="formula"><math display="block"><mrow><mtext>Brier</mtext><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></div><div class="formula"><math display="block"><mrow><mtext>Log loss</mtext><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>[</mo><msub><mi>y</mi><mi>i</mi></msub><mi>ln</mi><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mi>ln</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>]</mo></mrow></math></div>
+      </details>
+
       <section class="card" id="practice-form">
-        <h2>Qualifying: practice and recent form</h2>
-        <p>Looks at how fast each driver and team were in this weekend's practice, and how they qualified lately. Adds those up, with practice counting most.</p>
-        <details>
-          <summary>For the curious</summary>
-          <p>A practice lap is the driver's best three sectors added together, compared with the middle of the field. The prediction is a weighted sum of four numbers, fitted on earlier seasons only, using absolute error so that crashes and rain do not dominate. The weights below are fitted on every season, to show roughly what matters.</p><p>Chances come from adding the model's past misses to its expected times 20,000 times and counting who finishes where.</p><p>A gradient-boosted tree model (LightGBM) with up to twelve inputs was no better on 2019 to 2024, so the simple sum is used. It cannot see rain, upgrades or engine settings.</p><div id="quali-weights"></div><div id="quali-record"></div>
+        <h2>Who will be fastest in qualifying?</h2>
+        <p class="used">In use: a weighted sum of practice and recent form. On the Predictions page.</p>
+        <h3>How it works</h3>
+        <p>It looks at how fast each driver and team were in this weekend’s practice, and how they have qualified lately. It adds those four numbers up, with practice counting most. Then it replays the session 20,000 times with realistic surprises to turn one guess into chances.</p>
+        <h3>Results</h3>
+        <div data-scores="quali-places"></div>
+        <p>It beats both simple guesses in 2025 and 2026, although only 2026 was strong. A boosted tree model (LightGBM) with up to twelve inputs scored 2.72 to 2.76 places on 2019–24, no better than the sum, so the simpler one stayed. Its inputs were chosen on 2019–24, so those scores flatter it.</p>
+        <div id="quali-record"></div>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>Four numbers, so you can see why it said what it said.</li>
+              <li>Better than copying the last practice session or past qualifying.</li>
+              <li>Its chances are close to honest: drivers given 35–50% for the top three got there 42% of the time.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>Cannot see rain, upgrades or engine settings.</li>
+              <li>Practice hides how much fuel a car carries, so the order can mislead.</li>
+              <li>Picking the single fastest driver is still hard.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>Everything is a gap to the middle of the field, as a share of a lap time. Driver <em>i</em> gets practice <em>p</em>, team practice <em>t</em>, form <em>f</em> and team form <em>m</em>:</p><div class="formula"><math display="block"><mrow><msub><mover accent="true"><mi>g</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>f</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>4</mn></msub><msub><mi>m</mi><mi>i</mi></msub></mrow></math></div>
+          <div id="quali-weights"></div>
+        <p>The weights are chosen to make the total absolute miss on earlier seasons as small as possible. Absolute rather than squared misses stop one crash from dominating:</p><div class="formula"><math display="block"><mrow><msub><mi>min</mi><mi>w</mi></msub><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mi>g</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>g</mi><mo>^</mo></mover><mi>i</mi></msub><mo>|</mo></mrow></math></div>        <p>Practice uses each driver’s best three sectors added together, with the first, second and third sessions weighted 1, 2 and 4. Form is an average of earlier qualifying gaps in which a result 5 races old counts half. For chances, a random past miss <em>e</em> is added to every driver, and the chance of pole is the share of the 20,000 replays in which that driver comes out fastest:</p><div class="formula"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><mtext>pole for </mtext><mi>i</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mtext>replays where </mtext><msub><mover accent="true"><mi>g</mi><mo>^</mo></mover><mi>i</mi></msub><mo>+</mo><msub><mi>e</mi><mi>i</mi></msub><mtext> is smallest</mtext></mrow><mn>20000</mn></mfrac></mrow></math></div>
         </details>
       </section>
+
       <section class="card" id="grid-ratings">
-        <h2>Race: starting position and ratings</h2>
-        <p>Starts from where each driver lines up, then adjusts for how well the driver and car have done lately, and how often the car breaks down.</p>
-        <details>
-          <summary>For the curious</summary>
-          <p>Three logistic regressions (win, podium, points), refitted before every race on 2018 onwards with recent races counting more. The chances are then adjusted so each race has one winner, three podium places and ten points places.</p><p>The comparison model sees only the starting position. Log loss punishes confident wrong answers; a range below zero means the model is better.</p><p>Random forests, boosted trees, a neural net and a ranking model were also tried. None was clearly better on both periods tested. It ignores weather, tyres, pit stops and safety cars.</p><div id="race-record"></div><div id="race-scores"></div>
+        <h2>Who will win the race?</h2>
+        <p class="used">In use: logistic regression on starting position and ratings. On the Predictions page.</p>
+        <h3>How it works</h3>
+        <p>It starts from where each driver lines up, then adjusts for how well the driver and car have done lately and how often the car breaks down. It gives three chances per driver: winning, finishing in the top three, and finishing in the top ten.</p>
+        <h3>Results</h3>
+        <p><strong>Against the simple guess, 2024–26.</strong> The simple guess sees only the starting position. The model is measurably better for podium and points, but not for the winner: its favourite won 41 of 71 races and the pole-based favourite won 42.</p>
+        <div id="race-scores"></div>
+        <div id="race-record"></div>
+        <p><strong>Against other model types.</strong> Most were given more inputs too: qualifying gap, race pace and practice. None was clearly better on both periods. The closest is the average of logistic regression and random forest, better on podium and points in 2025–26 but not clearly on 2020–24.</p>
+        <div data-scores="race-win"></div>
+        <div data-scores="race-podium"></div>
+        <div data-scores="race-points"></div>
+        <p>– means not scored on that period.</p>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>Small, quick to refit before every race, and each input has one weight.</li>
+              <li>Chances for a race always add up to one winner, three podium places and ten points places.</li>
+              <li>Fancier models did not clearly beat it.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>Starting position does most of the work.</li>
+              <li>Ignores weather, tyres, pit stops, safety cars and the track.</li>
+              <li>Drivers it gave a 10–20% chance of winning, or of a podium, managed it less often than that.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>For each of the three questions, the inputs <em>x</em> (log of grid slot, grid slot, driver form, car form, car retirement rate) are scaled to the same size and combined:</p><div class="formula"><math display="block"><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>β</mi><mi>k</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>+</mo><mi>c</mi><mo>)</mo></mrow></mrow></math></div><div class="formula"><math display="block"><mrow><mi>σ</mi><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow></math></div>        <p><em>c</em> is one shift for the whole field, chosen so the chances add up to 1, 3 or 10. The weights <em>β</em> minimise the weighted log loss with a penalty on large values. A race <em>a</em> races ago has weight <em>ω</em>, so it counts half after 44 races:</p><div class="formula"><math display="block"><mrow><msub><mi>min</mi><mi>β</mi></msub><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>ω</mi><mi>i</mi></msub><mrow><mo>(</mo><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mi>ln</mi><msub><mi>P</mi><mi>i</mi></msub><mo>−</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mi>ln</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>k</mi></munder><msubsup><mi>β</mi><mi>k</mi><mn>2</mn></msubsup></mrow></math></div><div class="formula"><math display="block"><mrow><mi>ω</mi><mo>=</mo><msup><mn>0.5</mn><mrow><mi>a</mi><mo>/</mo><mn>44</mn></mrow></msup></mrow></math></div>        <p>Form is a recent-weighted average finishing score (1 for first, 0 for last), pulled towards an assumed value worth two races so newcomers are not judged on one result. The ranking model tried (Plackett-Luce) instead gives each driver a strength <em>s</em> and builds the finishing order one place at a time:</p><div class="formula"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><mtext>order</mtext><mo>)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><msup><mi>e</mi><msub><mi>s</mi><mi>k</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>n</mi></munderover><msup><mi>e</mi><msub><mi>s</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></math></div>
         </details>
       </section>
+
+      <section class="card" id="tyre-wear">
+        <h2>How fast do tyres wear out?</h2>
+        <p class="used">In use: the circuit’s own history. It feeds both pit stop models.</p>
+        <h3>How it works</h3>
+        <p>A worn tyre makes each lap slower. For a race that has not happened, the model looks at how lap times changed with tyre age at the same track over the last three seasons. A track with little data leans towards the average of all tracks.</p>
+        <h3>Results</h3>
+        <div data-scores="tyre"></div>
+        <p>– means not scored on that period. All of these are close. The smooth curve is slightly better, but its gain is the same for every plan, so it would not change any advice. Practice long runs helped on 2020–24 and were worse on 2025–26. Fitting a race’s own laps would score 0.334, which needs knowledge of the day itself.</p>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>Simple, and as good as far more complex models.</li>
+              <li>Works before the weekend starts.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>Barely better than assuming no change at all: wear is hard to forecast.</li>
+              <li>A straight line, so it misses a sudden drop in grip.</li>
+              <li>Same for every driver and car.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>Each past dry race is fitted on its own. A lap time <em>t</em> is the driver’s pace <em>p</em>, the tyre type’s offset <em>c</em>, wear <em>w</em> per lap of tyre age <em>a</em>, a fuel effect <em>f</em> per lap <em>L</em>, and noise:</p><div class="formula"><math display="block"><mrow><mi>t</mi><mo>=</mo><msub><mi>p</mi><mtext>driver</mtext></msub><mo>+</mo><msub><mi>c</mi><mtext>tyre</mtext></msub><mo>+</mo><msub><mi>w</mi><mtext>tyre</mtext></msub><mi>a</mi><mo>+</mo><msub><mi>f</mi><mtext>season</mtext></msub><mi>L</mi><mo>+</mo><mi>ε</mi></mrow></math></div>        <p>The forecast is the average change per lap <em>n</em> (wear plus fuel) at this track, weighted by laps, and pulled towards the all-track average with the strength of 200 laps:</p><div class="formula"><math display="block"><mrow><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mtext>track</mtext></munder><mi>L</mi><mi>n</mi><mo>+</mo><mn>200</mn><msub><mi>n</mi><mtext>all</mtext></msub></mrow><mrow><munder><mo>∑</mo><mtext>track</mtext></munder><mi>L</mi><mo>+</mo><mn>200</mn></mrow></mfrac></mrow></math></div>
+        </details>
+      </section>
+
       <section class="card" id="strategy-search">
-        <h2>Pit stops: strategy search</h2>
-        <p>Works out the total time of every sensible plan for when to stop and which tyre to fit, and picks the quickest.</p>
-        <details>
-          <summary>For the curious</summary>
-          <p>It works backwards from the last lap over every tyre, age and track state, with safety cars arriving at random at the usual rate. It repeats this for 200 possible tyre wear rates, because wear is hard to predict, which gives the range of good laps.</p><p>It ignores traffic and track position, and treats every driver and team the same.</p>
+        <h2>When is the best lap to stop?</h2>
+        <p class="used">In use: an exact search over every plan. On the Pit stops page.</p>
+        <h3>How it works</h3>
+        <p>It adds up the time each choice of stop lap and tyre would cost, and picks the quickest. It works backwards from the finish, allows for a safety car appearing at the usual rate, and repeats the whole thing for 200 possible wear rates to show how sure it is.</p>
+        <h3>Results</h3>
+        <p>There is only one real race, so the best plan can never be checked directly. What can be checked: in both 2020–24 and 2025–26 the team stopped within its 8-in-10 range about two times in three (67% and 68%), and within 1 second of the best plan one time in three (33%). The range is wide, about 18 laps. A table of how close it comes to real first stops is in the next section.</p>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>Weighs every plan, not a random sample, so the same question gets the same answer.</li>
+              <li>Says how unsure it is instead of naming one lap with false confidence.</li>
+              <li>Runs in your browser.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>Ignores traffic, track position and rivals, so it misses undercuts.</li>
+              <li>Depends on the wear forecast, which is weak.</li>
+              <li>Dry races only.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>A lap on tyre type <em>c</em> aged <em>a</em> costs its offset plus wear:</p><div class="formula"><math display="block"><mrow><mi>ℓ</mi><mrow><mo>(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>δ</mi><mi>c</mi></msub><mo>+</mo><msub><mi>w</mi><mi>c</mi></msub><mi>a</mi></mrow></math></div>        <p><em>V</em> is the cheapest possible time from a lap to the finish. At each lap the car takes the cheaper of staying out or stopping (losing the pit time, which depends on the track state <em>s</em>). <em>E</em> averages over what the track may be next lap:</p><div class="formula"><math display="block"><mrow><mi>V</mi><mrow><mo>(</mo><mi>L</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mi>min</mi><mo>{</mo><mi>ℓ</mi><mrow><mo>(</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow><mo>+</mo><mi>E</mi><mo>[</mo><mi>V</mi><mrow><mo>(</mo><mi>L</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>c</mi><mo>,</mo><mi>a</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>]</mo><mo>,</mo></mrow></math></div><div class="formula"><math display="block"><mrow><msub><mi>loss</mi><mi>s</mi></msub><mo>+</mo><msub><mi>min</mi><msup><mi>c</mi><mo>′</mo></msup></msub><mo>[</mo><mi>ℓ</mi><mrow><mo>(</mo><msup><mi>c</mi><mo>′</mo></msup><mo>,</mo><mn>1</mn><mo>)</mo></mrow><mo>+</mo><mi>E</mi><mo>[</mo><mi>V</mi><mrow><mo>(</mo><mi>L</mi><mo>+</mo><mn>1</mn><mo>,</mo><msup><mi>c</mi><mo>′</mo></msup><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mo>]</mo><mo>]</mo><mo>}</mo></mrow></math></div>        <p>A plan that never uses two different dry tyres is ruled out, as the rules require. The search also tracks stops left (at most two more) and which tyres have been used.</p>
         </details>
       </section>
+
       <section class="card" id="likely-stop">
-        <h2>Pit stops: what the team will probably do</h2>
-        <p>Learned from thousands of past stops: how likely a team is to call the car in, given its tyres, the gaps around it and the safety car.</p>
-        <details>
-          <summary>For the curious</summary>
-          <p>A logistic regression. On 2025 and 2026, at saying whether a car stops within 3 laps, it scored a Brier score of 0.071 against 0.078 for a model that only knows tyre age (lower is better). Boosted trees scored about the same.</p><p>At the start of a race it is no better than usual tyre life at naming the first stop lap.</p>
+        <h2>When will the team actually stop?</h2>
+        <p class="used">In use: logistic regression during the race, usual tyre life before it. On the Pit stops page.</p>
+        <h3>How it works</h3>
+        <p>Learned from past stops: how likely a team is to call a car in at the end of this lap, given its tyres, how far the race has run, the gaps around it, whether nearby cars have just stopped, and any safety car.</p>
+        <h3 id="usual-stint">Usual tyre life</h3>
+        <p>The simple rival: how long this tyre normally stays on at this track. It is shown before the race, where the fancier model does no better.</p>
+        <h3>Results</h3>
+        <p><strong>Will the car stop within 3 laps?</strong> The model is clearly better than knowing tyre age alone. The Brier score measures how far the chances were from what happened. AUC is how often a car that did stop was given a higher chance than one that did not: 0.5 is a coin flip, 1 is perfect.</p>
+        <div data-scores="stop-brier"></div>
+        <div data-scores="stop-auc"></div>
+        <p><strong>Naming the first stop lap at the start.</strong> Here it is no better than usual tyre life: the difference is too small to be sure of in either period. The best plan from the search is further off still, because teams do not only chase the quickest plan.</p>
+        <div data-scores="first-stop"></div>
+        <p>Boosted trees scored about the same as logistic regression on 2020–24 (AUC 0.849 against 0.848), so the simpler one is used.</p>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>Reacts to what is happening: safety cars, gaps, rivals stopping.</li>
+              <li>A short list of numbers, so it runs in your browser.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>At the start of a race it adds nothing over usual tyre life.</li>
+              <li>Treats all teams alike: team habits made no useful difference.</li>
+              <li>Learns what teams do, which is not always what is best.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>The chance of stopping at the end of a lap (the hazard <em>h</em>) is a logistic regression, with the same penalty on large weights as the race model:</p><div class="formula"><math display="block"><mrow><mi>h</mi><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>β</mi><mi>k</mi></msub><msub><mi>z</mi><mi>k</mi></msub><mo>)</mo></mrow></mrow></math></div>        <p>Some inputs also appear as bends, so their effect can change slope at a point <em>b</em>:</p><div class="formula"><math display="block"><mrow><mi>max</mi><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>b</mi><mo>,</mo><mn>0</mn><mo>)</mo></mrow></mrow></math></div>        <p>Chaining laps gives the chance of a stop within three laps:</p><div class="formula"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><mtext>within 3</mtext><mo>)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mn>2</mn></munderover><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>h</mi><mrow><mi>L</mi><mo>+</mo><mi>k</mi></mrow></msub><mo>)</mo></mrow></mrow></math></div>        <p>“More likely than not by” is the first lap at which this running total reaches one half.</p>
         </details>
       </section>
-      <section class="card" id="usual-stint">
-        <h2>Pit stops: usual tyre life</h2>
-        <p>How long a tyre normally stays on at this track. Shown before the race, where the fancier model does no better.</p>
-        <details>
-          <summary>For the curious</summary>
-          <p>On 2025 and 2026 it missed the first stop by 8.3 laps on average, against 7.7 for the likely-stop model. The difference is too small to be sure of.</p>
+
+      <section class="card" id="simulator">
+        <h2>Can a whole race be simulated?</h2>
+        <p class="used">Built and tested, but its strategy advice is not on the site yet.</p>
+        <h3>How it works</h3>
+        <p>It runs the race lap by lap, thousands of times, with tyre wear, pit stops, cars stuck behind slower ones, safety cars, breakdowns and luck. The aim is to suggest a strategy for each driver from where they start.</p>
+        <h3>Results</h3>
+        <p>To test it, every car is given the plan its team really used, and the simulated finish is compared with the real one.</p>
+        <div data-scores="sim-position"></div>
+        <div data-scores="sim-win"></div>
+        <div data-scores="sim-podium"></div>
+        <p>It beats “finishes where it started” on 2020–24. On 2025–26 it is slightly better, <strong>but not clearly</strong>, and it gave the pole sitter a 48% chance when pole won 68% of the time. Its advice stops too rarely compared with real teams, which is why it is held back.</p>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>The only model here that knows about traffic and overtaking.</li>
+              <li>Every plan is tried on the same simulated races, so plans compare fairly.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>Advises too few stops.</li>
+              <li>Rivals do not react to each other.</li>
+              <li>Slower and more complex, and not clearly better on recent seasons.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>Before the race, each car’s pace is a weighted sum of its qualifying gap <em>q</em>, race pace in earlier races <em>r</em> and practice long runs <em>p</em>:</p><div class="formula"><math display="block"><mrow><msub><mi>pace</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>r</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>p</mi><mi>i</mi></msub></mrow></math></div>        <p>A car that catches the one ahead gets past with a chance that grows with the seconds per lap it has in hand, <em>Δ</em>. Each circuit has its own starting value <em>α</em>:</p><div class="formula"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><mtext>pass</mtext><mo>)</mo></mrow><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>α</mi><mtext>circuit</mtext></msub><mo>+</mo><mi>β</mi><mi>Δ</mi><mo>)</mo></mrow></mrow></math></div>        <p>If it cannot pass, it is held just behind. The chance of each result is the share of simulated races in which it happened.</p>
         </details>
       </section>
     </main>

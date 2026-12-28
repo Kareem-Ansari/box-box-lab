@@ -7,7 +7,7 @@ A static site with four pages:
 | `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
 | `terms.html` | Terms, disclaimer, privacy and how to ask for removal |
-| `models.html` | Which model makes each prediction, how it works and how often it was right |
+| `models.html` | Every model: results against what else was tried, strengths, weaknesses and maths |
 
 ## Run it
 
@@ -42,7 +42,8 @@ Every new page needs the same footer; a test checks the disclaimer and the terms
 | `boxbox/web_predictions.py` | Writes `predictions.json`: past qualifying and race predictions and their scores |
 | `site/js/predictions.js` | The predictions page |
 | `site/js/models.js` | The name of every model |
-| `site/js/record.js`, `models-page.js` | The score tables |
+| `site/js/record.js`, `scores.js`, `models-page.js` | The score tables |
+| `site/model-scores.json` | Scores copied from `docs/`, for the Models page |
 | `site/js/strategy.js` | The best-stop search, repeating `boxbox/strategy.py` |
 | `site/js/stops.js` | The likely-stop model, repeating the prediction in `boxbox/stops.py` |
 | `site/js/worker.js` | Runs both off the main thread |
@@ -64,8 +65,9 @@ sees nothing from its own session's result. A test checks this for qualifying, a
 `tests/test_race.py` for the race inputs. The qualifying model's choice of inputs was made on
 2019-2024, so its 2024 scores flatter it; the pages say so.
 
-The numbers written as text in `models.html` (pit window scores) are copied from
-`docs/pit-window.md`, so update both together.
+The scores in `site/model-scores.json` are copied from the tables in `docs/`, and
+`tests/test_model_scores.py` fails if they differ. Numbers written as sentences or formulas
+in `models.html` (settings, shares) are not checked, so update them with the model.
 
 ## Choices made
 
