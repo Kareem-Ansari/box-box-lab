@@ -145,6 +145,7 @@ def forecast(rows, season, race):
     earlier = rows[rows["season"] < season]
     if earlier.empty:
         raise ValueError(f"nothing to learn from before {season}")
+    here = here.sort_values("drv")  # the rows arrive in finishing order
     weights, misses = fit(earlier)
     expected = predict(here, weights)
     shown = here[["drv", "team", "position", "has_practice"]].assign(

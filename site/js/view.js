@@ -1,23 +1,11 @@
 // Draws the answers. Text is only ever set with textContent, never parsed as HTML.
 
+import { card, element, shape } from "./dom.js";
 import { spans, percent } from "./format.js";
+import { modelTag } from "./models.js";
 import { COMPOUNDS, WINDOW } from "./strategy.js";
 
-const SVG = "http://www.w3.org/2000/svg";
 const NAMES = { SOFT: "Soft", MEDIUM: "Medium", HARD: "Hard" };
-
-function element(tag, attributes = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  node.append(...children);
-  return node;
-}
-
-function shape(tag, attributes) {
-  const node = document.createElementNS(SVG, tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  return node;
-}
 
 function facts(rows) {
   return element(
@@ -26,9 +14,6 @@ function facts(rows) {
     ...rows.flatMap(([term, value]) => [element("dt", {}, term), element("dd", {}, value)]),
   );
 }
-
-const card = (title, ...children) =>
-  element("div", { class: "card" }, element("h2", {}, title), ...children);
 
 function keyItem(kind, text) {
   const swatch = shape("svg", { viewBox: "0 0 1 1", "aria-hidden": "true" });
@@ -128,14 +113,14 @@ function headline(found) {
 function bestStop(circuit, found, state, extra) {
   const rows = [];
   if (found.best !== null) {
-    rows.push([`Laps within ${WINDOW} s of the best plan`, spans(found.window)]);
+    rows.push([`Laps almost as good (within ${WINDOW} s)`, spans(found.window)]);
   }
-  rows.push(["Best lap, allowing for tyre wear doubt (8 in 10)", range(found)]);
+  rows.push(["Best lap if tyres wear faster or slower (8 in 10 cases)", range(found)]);
   if (found.noStopShare > 0) {
-    rows.push(["Cases where not stopping is best", percent(found.noStopShare)]);
+    rows.push(["Chance it is best not to stop at all", percent(found.noStopShare)]);
   }
   if (found.secondStopSaves > 0) {
-    rows.push(["Time a second stop saves", `${found.secondStopSaves.toFixed(1)} s`]);
+    rows.push(["Time saved by stopping twice", `${found.secondStopSaves.toFixed(1)} s`]);
   }
   return [headline(found), facts([...rows, ...extra]), chart(circuit, found, state.lap)];
 }
@@ -154,6 +139,7 @@ function before(circuit, states, windows) {
     const usual = Math.round(circuit.usual[COMPOUNDS.indexOf(state.compound)] * circuit.laps);
     detail.replaceChildren(
       ...bestStop(circuit, found, state, [["Teams usually stop around", `lap ${usual}`]]),
+      modelTag("strategy-search", "usual-stint"),
     );
     [...list.children].forEach((button, i) => {
       button.setAttribute("aria-pressed", String(i === chosen));
@@ -177,7 +163,7 @@ function before(circuit, states, windows) {
 }
 
 function during(circuit, state, found, likely) {
-  const now = [["Pitting now beats staying out in", `${percent(found.boxNow)} of cases`]];
+  const now = [["Stopping now beats waiting in", `${percent(found.boxNow)} of cases`]];
   const team = [
     ["Chance they stop within 3 laps", percent(likely.soon)],
     ["Chance they stop before the flag", percent(likely.byFlag)],
@@ -187,10 +173,10 @@ function during(circuit, state, found, likely) {
     ],
   ];
   return [
-    card("Best for the car", ...bestStop(circuit, found, state, now)),
-    card("What the team will probably do", facts(team)),
+    card("Best for the car", ...bestStop(circuit, found, state, now), modelTag("strategy-search")),
+    card("What the team will probably do", facts(team), modelTag("likely-stop")),
     card(
-      "Undercut",
+      "Undercut: passing a rival by stopping first",
       element(
         "p",
         { class: "note" },

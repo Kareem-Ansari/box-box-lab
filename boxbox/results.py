@@ -129,6 +129,7 @@ def qualifying(first_year, path=ARCHIVE):
             "round": table["round"],
             "race": table["race"],
             "drv": table["abbreviation"],
+            "driverId": table["driverId"],
             "team": table["constructorId"],
             "gap": table["gap"],
             "position": table["positionDisplayOrder"],

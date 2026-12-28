@@ -84,16 +84,21 @@ def recent_tracks(periods, season):
 
 
 def export(out=OUT):
-    """Fit on every downloaded season and write the file the page reads."""
+    """Fit on every downloaded season and write the file the pit window page reads."""
     history = circuits.History(clean.add_context(pd.read_parquet("data/laps.parquet")))
     season = int(history.stints["season"].max()) + 1
     rows = stops.lap_rows_before(history, season)
     inputs = stops.expand(stops.table(history, rows))
     model = stops.fit_logistic(inputs, rows["pits"].to_numpy(float))
     content = build(history, season, recent_tracks(history.periods, season), model)
+    write_json(content, out)
+    print(f"Wrote {len(content['circuits'])} circuits for {season} to {out}.")
+
+
+def write_json(content, out):
+    """Replace `out` in one step, so the page never reads half a file."""
     out.parent.mkdir(parents=True, exist_ok=True)
     temporary = out.with_suffix(".tmp")
     # NaN is not valid JSON, so refuse it here and not in the visitor's browser.
     temporary.write_text(json.dumps(content, allow_nan=False), encoding="utf-8")
     temporary.replace(out)
-    print(f"Wrote {len(content['circuits'])} circuits for {season} to {out}.")
