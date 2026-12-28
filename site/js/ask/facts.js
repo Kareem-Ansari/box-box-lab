@@ -16,9 +16,9 @@ export const VIEWS = {
     outcomes: ["winning", "finishing on the podium (top 3)", "scoring points (top 10)"],
     factors: [
       "starting position",
-      "driver's form at earlier races",
-      "car's form at earlier races",
-      "car's reliability",
+      "the driver's recent results",
+      "the car's recent results",
+      "how reliable the car has been",
     ],
   },
 };
