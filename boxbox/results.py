@@ -15,6 +15,9 @@ import requests
 RELEASE = "v2026.23.0"
 SHA256 = "4507ecb6ccdaba59a65432bcf2645bee9473a5d7ee04e70295c420a57a353780"
 URL = f"https://github.com/f1db/f1db/releases/download/{RELEASE}/f1db-csv.zip"
+# The newest release, for keeping the website current. It changes, so it has no fixed
+# checksum: it comes from F1DB over HTTPS and must hold at least what the pinned one does.
+LATEST_URL = "https://github.com/f1db/f1db/releases/latest/download/f1db-csv.zip"
 ARCHIVE = Path("data/f1db-csv.zip")
 RACE_RESULTS = "f1db-races-race-results.csv"
 MAX_BYTES = 50_000_000  # the release is under 5 MB
@@ -51,6 +54,21 @@ def download(path=ARCHIVE):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_bytes(content)
+    temporary.replace(path)
+    return path
+
+
+def download_latest(path=ARCHIVE, url=LATEST_URL):
+    """Save the newest release to `path`, refusing one that has lost results."""
+    content = fetch(url)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_bytes(content)
+    newest = read_table(RACE_RESULTS, temporary)["year"].max()
+    pinned = int(RELEASE[1:5])
+    if newest < pinned:
+        temporary.unlink()
+        raise ValueError(f"release ends at {newest}, older than the pinned {pinned}")
     temporary.replace(path)
     return path
 

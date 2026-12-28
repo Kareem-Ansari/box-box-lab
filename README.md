@@ -12,6 +12,7 @@ championships, on a free static site. Work in progress.
 | Strategy advice per driver after qualifying | First version, see [docs/strategy.md](docs/strategy.md) |
 | Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
 | Web pages: predictions, pit stops, how it works | First version, see [docs/web.md](docs/web.md) |
+| Automatic updates each race weekend | Built, see [docs/web.md](docs/web.md) |
 | Championships | Not built yet |
 
 ## Run
@@ -34,6 +35,8 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
 
     python -m boxbox web-export          # data for the web pages, to site/data/ (needs
                                          # download-practice and download-results)
+    python -m boxbox replay --season 2026 --race "Singapore Grand Prix" --stage practice
+                                         # show the page as it was mid-weekend
     python -m http.server -d site --bind 127.0.0.1 8000   # then open http://127.0.0.1:8000
 
     python -m boxbox download-results    # race results to data/

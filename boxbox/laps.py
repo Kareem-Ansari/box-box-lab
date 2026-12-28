@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
@@ -23,7 +25,10 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-SEASONS = range(2018, 2027)
+# Seasons after this one are still being raced: their repositories may not exist yet,
+# sessions may not have been held, and saved weekends are downloaded again.
+LAST_COMPLETE_SEASON = 2026
+SEASONS = range(2018, date.today().year + 1)
 DATA = Path("data")
 PRACTICE = ["Practice 1", "Practice 2", "Practice 3"]  # sprint weekends have only some
 
@@ -63,8 +68,9 @@ def git(*args):
     return result.stdout.strip()
 
 
-def season_index(year):
-    """Return (commit id, race names) for one season. Testing folders are left out."""
+@contextmanager
+def clone_index(year):
+    """A throwaway clone of a season's file list, without the files themselves."""
     with tempfile.TemporaryDirectory() as tmp:
         git(
             "clone",
@@ -76,9 +82,24 @@ def season_index(year):
             f"https://github.com/TracingInsights/{year}.git",
             tmp,
         )
-        commit = git("-C", tmp, "rev-parse", "HEAD")
-        names = git("-C", tmp, "-c", "core.quotepath=off", "ls-tree", "--name-only", "HEAD")
+        yield tmp
+
+
+def season_index(year):
+    """Return (commit id, race names) for one season. Testing folders are left out."""
+    with clone_index(year) as folder:
+        commit = git("-C", folder, "rev-parse", "HEAD")
+        names = git("-C", folder, "-c", "core.quotepath=off", "ls-tree", "--name-only", "HEAD")
     return commit, [name for name in names.splitlines() if RACE_NAME.fullmatch(name)]
+
+
+def season_exists(session, year):
+    """Whether TracingInsights has started a repository for this season."""
+    url = f"https://github.com/TracingInsights/{year}"
+    with session.head(url, timeout=30, allow_redirects=False) as reply:
+        if reply.status_code not in (200, 404):
+            raise requests.HTTPError(f"status {reply.status_code} for {url}")
+        return reply.status_code == 200
 
 
 def get_json(session, year, commit, path):
@@ -158,17 +179,24 @@ def download_sessions(names, folder, combined, sources_file):
     session = make_session()
     sources, problems = {}, []
     for year in SEASONS:
+        live = year > LAST_COMPLETE_SEASON
+        if live and not season_exists(session, year):
+            print(f"\n{year}: no lap data yet")
+            continue
         commit, races = season_index(year)
         sources[year] = commit
         print(f"\n{year}: {len(races)} weekends")
         for race in races:
             path = folder / f"{year} {race}.parquet"
-            if path.exists():
+            if path.exists() and not live:
                 print(f"  {race}: already saved")
                 continue
             try:
                 loaded = [load_session(session, year, commit, race, name) for name in names]
                 tables = [table for table, _ in loaded if table is not None]
+                if not tables and live and not any(codes for _, codes in loaded):
+                    print(f"  {race}: not held yet")
+                    continue
                 if not tables:
                     problems.append(f"{year} {race}: no data")
                     print(f"  {race}: NO DATA")

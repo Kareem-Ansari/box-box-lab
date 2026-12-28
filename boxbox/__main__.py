@@ -8,6 +8,7 @@ from boxbox import (
     circuits,
     clean,
     laps,
+    live,
     pit_backtest,
     quali,
     quali_backtest,
@@ -15,6 +16,7 @@ from boxbox import (
     recommend,
     recommend_backtest,
     results,
+    sources,
     stops,
     strategy,
     tyre,
@@ -91,6 +93,14 @@ def web_export(args):
     content = web_predictions.build()
     web.write_json(content, web.OUT.with_name("predictions.json"))
     print(f"Wrote {len(content['weekends'])} weekends to {web.OUT.with_name('predictions.json')}.")
+    sources.write_status()
+
+
+def replay(args):
+    inputs = web_predictions.replay_inputs(args.season, args.race, args.stage)
+    content = web_predictions.build(inputs)
+    web.write_json(content, web.OUT.with_name("predictions.json"))
+    print(f"The page now shows the site as it was after {args.stage} of {args.season} {args.race}.")
 
 
 def add_car_options(command, need_compound):
@@ -125,7 +135,27 @@ def build_parser():
 
     add("download-laps", "download lap data, 2018 to 2026", lambda args: laps.download())
     add("download-practice", "download practice laps", lambda args: laps.download_practice())
-    add("download-results", "download race results", lambda args: results.download())
+    command = add(
+        "download-results",
+        "download race results",
+        lambda args: results.download_latest() if args.latest else results.download(),
+    )
+    command.add_argument("--latest", action="store_true", help="newest release, not the pinned one")
+    add(
+        "download-qualifying",
+        "download the qualifying of a weekend in progress",
+        lambda args: live.download(),
+    )
+    command = add(
+        "sources",
+        "check for new data since the site was built",
+        lambda args: sources.check(args.published),
+    )
+    command.add_argument("--published", help="address of the live site's status.json")
+    command = add("replay", "show a past weekend on the web page as if it were live", replay)
+    command.add_argument("--season", type=int, required=True)
+    command.add_argument("--race", required=True, help='for example "Singapore Grand Prix"')
+    command.add_argument("--stage", choices=["practice", "qualifying"], required=True)
 
     command = add("clean", "remove misleading laps", lambda args: clean.clean_file(args.gap))
     command.add_argument("--gap", type=float, default=1.5, help="traffic rule in seconds")
