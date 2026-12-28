@@ -513,6 +513,35 @@ table {
   background: color-mix(in srgb, var(--good) 14%, transparent);
 }
 
+/* Switching between models */
+
+#models label {
+  flex: 1 1 7rem;
+}
+
+.standings .chance .under {
+  white-space: nowrap;
+}
+
+.standings .chance .under.far {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.record tr.picked {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.record tr.picked th {
+  font-weight: 700;
+}
+
+.compare th:nth-child(2),
+.compare td:nth-child(2) {
+  text-align: left;
+  padding-left: 0.5rem;
+}
+
 .scroll {
   overflow-x: auto;
 }

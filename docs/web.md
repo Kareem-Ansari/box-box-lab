@@ -4,7 +4,7 @@ A static site with five pages:
 
 | Page | Shows |
 |---|---|
-| `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first |
+| `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first. Visitors can switch the model that makes them |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
 | `scorecard.html` | How often the predictions were right: the lead over a simple guess, whether the chances hold up, and every weekend's favourite |
 | `terms.html` | Terms, disclaimer, privacy and how to ask for removal |
@@ -95,9 +95,15 @@ The plan mentions ONNX. It is not needed: the pit models are short lists of numb
 **The search exists twice, in Python and in JavaScript.** A change to one must be made to the
 other; `tests/test_web.py` fails if their answers differ.
 
-**Adding a model to compare.** Predictions are listed by model id in `predictions.json`. A
-second model is another list there, its name in `models.js`, a section in `models.html`, and
-a switch on the page. The switch is not built yet.
+**Switching models.** Predictions are listed by model id in `predictions.json`, and the
+predictions page lets the visitor pick one. Adding a model takes its list there
+(`web_predictions.py`), its name in `models.js`, a button in `predictions.js` and a section
+in `models.html`. The other race models are fitted by `rivals.py`, which adds a few minutes
+to a build. The question box is hidden unless the model in use is picked, because it only
+explains that one. The scorecard judges only the models in use.
+
+A guess that just copies an order (starting position only, last practice order) is written
+as its first name only. Its full list would be the starting grid or a practice result.
 
 ## Only what was known before
 

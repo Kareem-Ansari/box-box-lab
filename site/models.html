@@ -71,6 +71,9 @@
         <div data-scores="quali-places"></div>
         <p>It beats both simple guesses in 2025 and 2026, although only 2026 was strong. A boosted tree model (LightGBM) with up to twelve inputs scored 2.72 to 2.76 places on 2019–24, no better than the sum, so the simpler one stayed. Its inputs were chosen on 2019–24, so those scores flatter it.</p>
         <div id="quali-record"></div>
+        <h3>Other models you can switch to</h3>
+        <p id="recent-form"><strong>Recent form only.</strong> The same kind of weighted sum, but it is given only how the driver and team qualified at earlier races. The gap between it and ours is what this weekend’s practice adds.</p>
+        <p id="last-practice"><strong>Last practice order.</strong> No fitting at all: drivers in the order of their fastest lap in the last practice. It gives no chances, and only its top pick is shown, so that a practice order is not republished.</p>
         <div class="sides">
           <div>
             <h3>Strengths</h3>
@@ -106,11 +109,15 @@
         <p><strong>Against the simple guess, 2024–26.</strong> The simple guess sees only the starting position. The model is measurably better for podium and points, but not for the winner: its favourite won 41 of 71 races and the pole-based favourite won 42.</p>
         <div id="race-scores"></div>
         <div id="race-record"></div>
-        <p><strong>Against other model types.</strong> Most were given more inputs too: qualifying gap, race pace and practice. None was clearly better on both periods. The closest is the average of logistic regression and random forest, better on podium and points in 2025–26 but not clearly on 2020–24.</p>
+        <p><strong>Against other model types.</strong> Most were given more inputs too: qualifying gap, race pace and practice. None was clearly better on both periods. The closest is the average of logistic regression and random forest, better on podium and points in 2025–26 but not clearly on 2020–24. The random forest alone also scored better there in 2025–26, and no better on 2020–24.</p>
         <div data-scores="race-win"></div>
         <div data-scores="race-podium"></div>
         <div data-scores="race-points"></div>
         <p>– means not scored on that period.</p>
+        <h3>Other models you can switch to</h3>
+        <p id="forest-blend"><strong>Blend of logistic and forest.</strong> Averages the chances of two models: a logistic regression like ours, and the random forest below. Both also see the qualifying time gap, race speed in earlier races and this weekend’s long practice runs. It is the closest any model came to replacing ours.</p>
+        <p id="random-forest"><strong>Random forest.</strong> 200 decision trees, each asking yes-or-no questions about a driver and trained on a random sample of past results. The chance is the average of their answers, adjusted so a race still has one winner. It can pick up combinations that a weighted sum cannot, but with a few thousand past results there is little to pick up.</p>
+        <p id="grid-only"><strong>Starting position only.</strong> A logistic regression that sees only where each driver starts. It is the yardstick: a model that cannot beat it has learned nothing useful. Only its top pick is shown, because its full list would be the starting order.</p>
         <div class="sides">
           <div>
             <h3>Strengths</h3>

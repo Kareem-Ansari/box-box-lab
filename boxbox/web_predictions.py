@@ -7,7 +7,9 @@ backtests: each one is fitted and fed with only what was known before it.
 
 Of the real results, only two things per session are written out: who came first, and
 where each model's favourite ended up. Full classifications and starting grids are left out
-on purpose, to publish as little of the championship's results as the page needs.
+on purpose, to publish as little of the championship's results as the page needs. For the
+same reason a simple guess that copies an order (TOP_PICK_ONLY) is written as its first
+name only: its full list would be the starting order, or the order of a practice session.
 
 The weekend in progress is included as soon as it has practice laps (see live.py). It has
 predictions and no result, and is left out of the scores until its race is official.
@@ -16,21 +18,27 @@ Each driver also gets a "why": for each factor, a level from -2 (counts heavily 
 to +2 (counts heavily for them). Levels, not numbers, because the starting order is one of the
 factors and is not published.
 
-Predictions are listed under a model id. Adding a second model is another entry there,
-and in site/js/models.js, which names them.
+Predictions are listed under a model id, so visitors can switch between models. The ids are
+named in site/js/models.js.
 """
 
 import numpy as np
 import pandas as pd
 
-from boxbox import live, quali, quali_backtest, race, results, web_scorecard
+from boxbox import live, quali, quali_backtest, race, results, rivals, web_scorecard
 
 FIRST_SEASON = min(race.TEST_YEARS)  # the first season the page shows
 QUALI_MODEL = "practice-form"
 RACE_MODEL = "grid-ratings"
-# The names the backtests use, and the ids the page uses. The first is the one shown.
+# The names the backtests use, and the ids the page uses. The first is the one in use.
 QUALI_COMPARED = {"model": QUALI_MODEL, "form": "recent-form", "practice": "last-practice"}
-RACE_COMPARED = {"rating": RACE_MODEL, "grid": "grid-only"}
+RACE_COMPARED = {
+    "rating": RACE_MODEL,
+    "blend": "forest-blend",
+    "forest": "random-forest",
+    "grid": "grid-only",
+}
+TOP_PICK_ONLY = {"grid-only", "last-practice"}
 
 
 def names(table_name, ids, path=results.ARCHIVE):
@@ -68,8 +76,13 @@ def levels(here, factors):
     return found.astype(int).tolist()
 
 
+def chances(row, columns):
+    """One driver's chances, rounded for the page. A method without chances gives none."""
+    return [round(float(row[column]), 4) for column in columns if column in row]
+
+
 def quali_weekends(predictions, rows):
-    """Each qualifying session: the model's order and chances, and the outcome.
+    """Each qualifying session: every model's order and chances, and the outcomes.
 
     `predictions` is quali_backtest.walk_forward() and `rows` the table it came from.
     """
@@ -78,57 +91,56 @@ def quali_weekends(predictions, rows):
     d = d[d["season"] >= FIRST_SEASON]
     sessions = {}
     for key, here in d.groupby(["season", "round"]):
-        # Ties are broken by name, never by where the driver really finished.
-        here = here.sort_values(["score_model", "driverId"])
-        sessions[key] = {
-            "entries": {
-                x.driverId: {"team": x.team, "practice": bool(x.has_practice)}
-                for x in here.itertuples()
-            },
-            "results": {QUALI_MODEL: outcome(here, "position")},
-            "predictions": {
-                QUALI_MODEL: [
-                    {
-                        "driver": x.driverId,
-                        "chances": [
-                            round(float(p), 4) for p in (x.pole_model, x.top3_model, x.q3_model)
-                        ],
-                        "why": why,
-                    }
-                    for x, why in zip(here.itertuples(), levels(here, quali.FACTORS), strict=True)
-                ]
-            },
+        entries = {
+            x.driverId: {"team": x.team, "practice": bool(x.has_practice)}
+            for x in here.itertuples()
         }
+        found, predicted = {}, {}
+        for name, model in QUALI_COMPARED.items():
+            # Ties are broken by name, never by where the driver really finished.
+            tie = "driverId" if model == QUALI_MODEL else "drv"
+            order = here.sort_values([f"score_{name}", tie])
+            found[model] = outcome(order, "position")
+            columns = [f"{target}_{name}" for target in quali.PLACES]
+            listed = order.head(1) if model in TOP_PICK_ONLY else order
+            predicted[model] = [
+                {"driver": row["driverId"], "chances": chances(row, columns)}
+                for row in listed.to_dict("records")
+            ]
+            if model == QUALI_MODEL:
+                for entry, why in zip(predicted[model], levels(order, quali.FACTORS), strict=True):
+                    entry["why"] = why
+        sessions[key] = {"entries": entries, "results": found, "predictions": predicted}
     return sessions
 
 
 def race_weekends(predictions, teams):
-    """Each race: the odds, favourite first, and the outcome.
+    """Each race: every model's odds, favourite first, and the outcomes.
 
-    `predictions` is race.walk_forward(). `teams` gives each driver's team,
-    keyed by (year, round, driverId).
+    `predictions` is race.walk_forward() joined to rivals.walk_forward(). `teams` gives
+    each driver's team, keyed by (year, round, driverId).
     """
     races = {}
     for key, here in predictions.groupby(["year", "round"]):
-        here = here.sort_values(
-            ["p_win_rating", "p_podium_rating", "driverId"], ascending=[False, False, True]
-        )
+        found, predicted = {}, {}
+        for name, model in RACE_COMPARED.items():
+            order = here.sort_values(
+                [f"p_win_{name}", f"p_podium_{name}", "driverId"], ascending=[False, False, True]
+            )
+            found[model] = outcome(order, "finish")
+            columns = [f"p_{target}_{name}" for target in race.TARGETS]
+            listed = order.head(1) if model in TOP_PICK_ONLY else order
+            predicted[model] = [
+                {"driver": row["driverId"], "chances": chances(row, columns)}
+                for row in listed.to_dict("records")
+            ]
+            if model == RACE_MODEL:
+                for entry, why in zip(predicted[model], levels(order, race.FACTORS), strict=True):
+                    entry["why"] = why
         races[key] = {
-            "entries": {d: {"team": teams[(*key, d)]} for d in here["driverId"]},
-            "results": {RACE_MODEL: outcome(here, "finish")},
-            "predictions": {
-                RACE_MODEL: [
-                    {
-                        "driver": x.driverId,
-                        "chances": [
-                            round(float(p), 4)
-                            for p in (x.p_win_rating, x.p_podium_rating, x.p_points_rating)
-                        ],
-                        "why": why,
-                    }
-                    for x, why in zip(here.itertuples(), levels(here, race.FACTORS), strict=True)
-                ]
-            },
+            "entries": {d: {"team": teams[(*key, d)]} for d in sorted(here["driverId"])},
+            "results": found,
+            "predictions": predicted,
         }
     return races
 
@@ -176,6 +188,7 @@ def race_record(predictions):
         for name, model in RACE_COMPARED.items():
             totals = dict.fromkeys(race.TARGETS, 0.0)
             for _, here in part.groupby("round"):
+                here = here.sort_values("driverId")  # never settle a tie by the result
                 for target, places in race.TARGETS.items():
                     picks = here.nlargest(places, f"p_{target}_{name}")
                     totals[target] += picks[target].sum()
@@ -258,6 +271,7 @@ def load_inputs():
         "entries": results.qualifying(quali.FIRST_SEASON),
         "started": results.load(race.FIRST_RATING_YEAR),
         "practice": pd.read_parquet("data/practice.parquet"),
+        "laps": pd.read_parquet("data/laps.parquet"),
         "fetched": live.load(),
     }
 
@@ -284,6 +298,7 @@ def replay_inputs(season, name, stage):
         (races["season"] < season) | ((races["season"] == season) & (races["round"] <= round_))
     ]
     practice = practice.merge(past[["season", "race"]], on=["season", "race"])
+    laps = inputs["laps"].merge(past[["season", "race"]], on=["season", "race"])
     fetched = live.fetch([(season, name)])
     if stage == "practice":  # sprint qualifying comes before qualifying, so it stays
         for weekend in fetched:
@@ -292,12 +307,13 @@ def replay_inputs(season, name, stage):
         "entries": before(inputs["entries"], "season", "round"),
         "started": before(inputs["started"], "year", "round"),
         "practice": practice,
+        "laps": laps,
         "fetched": fetched,
     }
 
 
 def build(inputs=None):
-    """Run both backtests on the downloaded data and collect what the page shows."""
+    """Run the backtests on the downloaded data and collect what the page shows."""
     inputs = inputs or load_inputs()
     practice, started = inputs["practice"], inputs["started"]
     completed = set(zip(started["year"], started["round"], strict=True))
@@ -309,6 +325,15 @@ def build(inputs=None):
     table = race.features(started)
     years = [year for year in table["year"].unique() if year >= FIRST_SEASON]
     race_predictions = race.walk_forward(table, years)
+    codes = results.read_table("f1db-drivers.csv").set_index("id")["abbreviation"]
+    with_pace = rivals.features(
+        table, entries, codes, results.race_names(), inputs["laps"], practice
+    )
+    race_predictions = race_predictions.merge(
+        rivals.walk_forward(with_pace, years),
+        on=["race", "year", "round", "driverId"],
+        validate="one_to_one",
+    )
 
     keys = list(zip(started["year"], started["round"], started["driverId"], strict=True))
     teams = dict(zip(keys, started["constructorId"], strict=True))

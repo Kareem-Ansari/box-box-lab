@@ -55,26 +55,38 @@ class Qualifying(unittest.TestCase):
         self.assertEqual(before["predictions"], after["predictions"])
         self.assertNotEqual(before["results"], after["results"])
 
+    def test_the_practice_order_is_not_written_out(self):
+        results, practice = two_seasons()
+        session = published(results, practice)[(2025, 3)]["predictions"]
+
+        self.assertEqual(len(session["last-practice"]), 1)
+        self.assertEqual(session["last-practice"][0]["chances"], [])
+        self.assertEqual(len(session["recent-form"]), len(DRIVERS))
+
 
 class Race(unittest.TestCase):
-    def test_only_the_winner_and_the_favourites_place_are_written_out(self):
+    def published(self):
         predictions = pd.DataFrame(
             {
                 "year": 2024,
                 "round": 1,
                 "driverId": ["ann", "bob"],
                 "finish": [1.0, np.nan],
-                "p_win_rating": [0.3, 0.7],
-                "p_podium_rating": [0.8, 0.9],
-                "p_points_rating": [0.9, 0.9],
                 "why_start": [-1.0, 1.0],
                 "why_driver": [0.0, 0.0],
                 "why_car": [0.0, 0.0],
                 "why_reliability": [0.0, 0.0],
             }
         )
+        for name in web_predictions.RACE_COMPARED:
+            for target, chances in [("win", [0.3, 0.7]), ("podium", [0.8, 0.9])]:
+                predictions[f"p_{target}_{name}"] = chances
+            predictions[f"p_points_{name}"] = [0.9, 0.9]
         teams = dict.fromkeys([(2024, 1, "ann"), (2024, 1, "bob")], "red")
-        race = web_predictions.race_weekends(predictions, teams)[(2024, 1)]
+        return web_predictions.race_weekends(predictions, teams)[(2024, 1)]
+
+    def test_only_the_winner_and_the_favourites_place_are_written_out(self):
+        race = self.published()
 
         shown = race["predictions"][web_predictions.RACE_MODEL]
         self.assertEqual([x["driver"] for x in shown], ["bob", "ann"])
@@ -84,6 +96,12 @@ class Race(unittest.TestCase):
         self.assertEqual(result, {"winner": "ann", "favourite": None})  # bob did not finish
         self.assertEqual(race["entries"], {"ann": {"team": "red"}, "bob": {"team": "red"}})
         json.dumps(race, allow_nan=False)  # plain numbers only
+
+    def test_the_start_order_guess_names_its_favourite_and_nobody_else(self):
+        race = self.published()
+
+        self.assertEqual([x["driver"] for x in race["predictions"]["grid-only"]], ["bob"])
+        self.assertEqual(set(race["predictions"]), set(web_predictions.RACE_COMPARED.values()))
 
 
 if __name__ == "__main__":

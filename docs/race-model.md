@@ -57,9 +57,16 @@ laps, practice long runs.
 | 2025-26, 47 races, checked once | Win | Podium | Points |
 |---|---|---|---|
 | Current model | 0.088 | 0.204 | 0.475 |
+| Random forest, extra inputs | 0.089 | 0.195 | 0.459 |
 | Neural net, extra inputs | 0.100 | 0.210 | 0.465 |
 | Average of current type and random forest, extra inputs | 0.088 | 0.196 | 0.461 |
 
 The model is unchanged. The average is the best candidate: no worse anywhere, clearly better on
 podium and points in 2025-26, but not clearly better on 2020-24. Changing half-lives, winter
 carry-over, priors and regularisation made no useful difference.
+
+The random forest and the average can be picked on the site beside the model in use
+(`boxbox/rivals.py`). The forest's 2025-26 row was scored when that was built; run again
+there, the other rows agree with the tables to within 0.001. The extra inputs include one
+small look-ahead: the fuel effect used to measure past race pace is fitted per season from
+all of that season's laps in the data.
