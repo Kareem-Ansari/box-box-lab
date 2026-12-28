@@ -1,0 +1,17 @@
+[project]
+name = "boxbox"
+version = "0.1.0"
+description = "Unofficial race strategy predictions"
+requires-python = ">=3.15"
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, import order, likely bugs, security, modernisation
+select = ["E", "F", "W", "I", "B", "S", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# git is called with arguments fixed in the code, never with downloaded text.
+"boxbox/laps.py" = ["S603", "S607"]

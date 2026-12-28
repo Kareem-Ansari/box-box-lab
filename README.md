@@ -1,0 +1,50 @@
+# Box Box Lab
+
+Unofficial race strategy predictions: tyre wear, pit windows, qualifying, race odds and both
+championships, on a free static site. Work in progress.
+
+| Part | State |
+|---|---|
+| Lap data 2018 to 2026, clean-lap filter | Built |
+| Tyre wear model | First version, only slightly better than its baselines |
+| Race win, podium and points odds | First version |
+| Pit window, qualifying, championships, website | Not built yet |
+
+## Run
+
+Needs Python 3.15 and git.
+
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install --require-hashes -r requirements.txt
+
+    python -m boxbox download-laps       # lap data to data/
+    python -m boxbox clean               # remove misleading laps
+    python -m boxbox tyre                # fuel and wear estimates to results/tyre/
+    python -m boxbox tyre-backtest       # score on unseen races (--traffic compares rules)
+
+    python -m boxbox download-results    # race results to data/
+    python -m boxbox race-backtest       # score the odds model, write results/race/
+    python -m boxbox race-predict --year 2026 --round 23
+
+## Check
+
+    pip install --require-hashes -r requirements-dev.txt
+    ruff check . && ruff format --check . && python -m unittest discover tests
+
+## Layout
+
+    boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, race.py, __main__.py
+    tests/      checks for the downloads, cleaning and models
+    docs/       how each model works and how well it does
+
+To change a package version, edit `requirements.in` or `requirements-dev.in`, then rebuild the
+locked file with `uv pip compile --universal --generate-hashes --python-version 3.15`.
+
+## Data
+
+- Race results: [F1DB](https://github.com/f1db/f1db), CC BY 4.0.
+- Lap data: the [TracingInsights](https://github.com/TracingInsights) season repositories, under
+  MIT or Apache 2.0 depending on the season. No lap data is stored here. It originates from Formula
+  1's timing feed, so check the terms before publishing anything built from it.
+
+This website is unofficial and is not associated in any way with the Formula 1 companies.

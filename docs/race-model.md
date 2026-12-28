@@ -1,0 +1,41 @@
+# Race odds: first model
+
+Code: `boxbox/race.py`. Data: the F1DB release pinned in `boxbox/results.py`.
+
+Win, podium and points (top 10) chance per driver, predicted once the starting grid is known.
+
+## Result (walk-forward, 2024 to 2026, 71 races)
+Log loss, lower is better. "Difference" is rating model minus grid baseline, with a 95% interval
+from resampling whole races.
+
+| Target | Grid baseline | Grid + ratings | Difference | Verdict |
+|---|---|---|---|---|
+| Win | 0.1031 | 0.0985 | -0.0047 (-0.0141 to +0.0042) | Not clearly better |
+| Podium | 0.2287 | 0.2094 | -0.0192 (-0.0319 to -0.0065) | Better |
+| Points | 0.4771 | 0.4477 | -0.0294 (-0.0489 to -0.0092) | Better |
+
+2026 alone (23 races):
+
+| Target | Grid baseline | Grid + ratings | Difference |
+|---|---|---|---|
+| Win | 0.0946 | 0.0894 | -0.0051 (-0.0213 to +0.0077) |
+| Podium | 0.2294 | 0.2096 | -0.0198 (-0.0429 to +0.0008) |
+| Points | 0.4929 | 0.4542 | -0.0388 (-0.0743 to -0.0064) |
+
+- Win Brier score is not better: 0.0294 against 0.0292 overall, 0.0259 against 0.0251 in 2026.
+- The model's favourite won 41 of 71 races; the pole-based baseline's favourite won 42.
+- Reliability (`results/race/reliability.csv`): predicted and actual rates are mostly close. The weak spot
+  is the 10-20% band, where drivers did less well than predicted (win 14% vs 10%, podium 15% vs 7%,
+  about 90-100 cases each).
+
+## How it works
+- Both models are logistic regressions, one per target. The baseline sees grid position only.
+  The rating model adds driver form, car form and the car's retirement rate, all from earlier races.
+- Probabilities are shifted so each race sums to 1 win, 3 podiums and 10 points places.
+- Refit before every race on 2018 onwards, recent races weighted more (half-life 44 races).
+- Settings were fixed before the first backtest and not tuned afterwards.
+- Checked: changing a race's own finishing order does not change its predicted odds.
+
+## Not in this model
+Qualifying pace beyond grid position, practice, tyres, pit stops, safety cars, weather, circuit
+effects, sprint results. A later race simulator can replace `fit_predict`.
