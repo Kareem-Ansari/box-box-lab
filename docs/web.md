@@ -1,11 +1,12 @@
 # Web page
 
-A static site with four pages:
+A static site with five pages:
 
 | Page | Shows |
 |---|---|
 | `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
+| `scorecard.html` | How often the predictions were right: the lead over a simple guess, whether the chances hold up, and every weekend's favourite |
 | `terms.html` | Terms, disclaimer, privacy and how to ask for removal |
 | `models.html` | Every model: results against what else was tried, strengths, weaknesses and maths |
 
@@ -76,6 +77,8 @@ Every new page needs the same footer; a test checks the disclaimer and the terms
 |---|---|
 | `boxbox/web.py` | Writes `model.json`: fitted numbers for the pit window |
 | `boxbox/web_predictions.py` | Writes `predictions.json`: qualifying and race predictions and their scores |
+| `boxbox/web_scorecard.py` | The scorecard's numbers, inside `predictions.json` |
+| `site/js/scorecard.js`, `scorecard-charts.js` | The scorecard page and its charts |
 | `boxbox/live.py` | The weekend in progress: who is in it and how they qualified |
 | `boxbox/sources.py` | Tells whether new data has been published since the last build |
 | `site/js/predictions.js` | The predictions page |
@@ -108,6 +111,11 @@ The scores in `site/model-scores.json` are copied from the tables in `docs/`, an
 in `models.html` (settings, shares) are not checked, so update them with the model.
 
 ## Choices made
+
+- The scorecard's running lead is rounded to whole percentages and starts at race 6. Exact
+  race-by-race scores, beside the published chances, would help work out who finished where.
+- No comparison with a model frozen before the season (the plan mentions one): it would need a
+  second set of backtests and answers a narrower question than the simple guesses do.
 
 - Before the race, the likely first stop is the usual stint length, not the model.
 - No driver picker: the models treat every driver and team the same.

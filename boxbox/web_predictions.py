@@ -23,7 +23,7 @@ and in site/js/models.js, which names them.
 import numpy as np
 import pandas as pd
 
-from boxbox import live, quali, quali_backtest, race, results
+from boxbox import live, quali, quali_backtest, race, results, web_scorecard
 
 FIRST_SEASON = min(race.TEST_YEARS)  # the first season the page shows
 QUALI_MODEL = "practice-form"
@@ -335,5 +335,6 @@ def build(inputs=None):
             "race": race_record(scored_races),
             "raceScores": race_scores(scored_races),
         },
+        "scorecard": web_scorecard.build(scored_quali, scored_races, FIRST_SEASON),
         "qualiWeights": {name: round(float(weight), 2) for name, weight in weights.items()},
     }
