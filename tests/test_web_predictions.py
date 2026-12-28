@@ -67,6 +67,10 @@ class Race(unittest.TestCase):
                 "p_win_rating": [0.3, 0.7],
                 "p_podium_rating": [0.8, 0.9],
                 "p_points_rating": [0.9, 0.9],
+                "why_start": [-1.0, 1.0],
+                "why_driver": [0.0, 0.0],
+                "why_car": [0.0, 0.0],
+                "why_reliability": [0.0, 0.0],
             }
         )
         teams = dict.fromkeys([(2024, 1, "ann"), (2024, 1, "bob")], "red")
@@ -74,6 +78,8 @@ class Race(unittest.TestCase):
 
         shown = race["predictions"][web_predictions.RACE_MODEL]
         self.assertEqual([x["driver"] for x in shown], ["bob", "ann"])
+        # Levels only: the starting order behind "start" is not written out.
+        self.assertEqual([x["why"] for x in shown], [[2, 0, 0, 0], [-2, 0, 0, 0]])
         result = race["results"][web_predictions.RACE_MODEL]
         self.assertEqual(result, {"winner": "ann", "favourite": None})  # bob did not finish
         self.assertEqual(race["entries"], {"ann": {"team": "red"}, "bob": {"team": "red"}})

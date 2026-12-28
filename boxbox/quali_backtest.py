@@ -49,6 +49,9 @@ def walk_forward(rows, practice):
                 block[f"score_{name}"] = expected
                 odds = quali.chances(expected, misses)
                 block = block.assign(**{f"{k}_{name}": odds[k] for k in quali.PLACES})
+                if name == "model":
+                    for factor, part in quali.contributions(here, weights).items():
+                        block[f"why_{factor}"] = part
             blocks.append(block)
     return pd.concat(blocks, ignore_index=True)
 

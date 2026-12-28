@@ -12,10 +12,15 @@ on purpose, to publish as little of the championship's results as the page needs
 The weekend in progress is included as soon as it has practice laps (see live.py). It has
 predictions and no result, and is left out of the scores until its race is official.
 
+Each driver also gets a "why": for each factor, a level from -2 (counts heavily against them)
+to +2 (counts heavily for them). Levels, not numbers, because the starting order is one of the
+factors and is not published.
+
 Predictions are listed under a model id. Adding a second model is another entry there,
 and in site/js/models.js, which names them.
 """
 
+import numpy as np
 import pandas as pd
 
 from boxbox import live, quali, quali_backtest, race, results
@@ -49,6 +54,20 @@ def outcome(here, column):
     }
 
 
+def levels(here, factors):
+    """Each factor as -2 to +2 for every driver of one session, against the field.
+
+    The yardstick is how much the whole field differs overall, so a factor that hardly
+    matters stays near 0 for everyone.
+    """
+    parts = here[[f"why_{name}" for name in factors]].to_numpy(float)
+    parts = parts - parts.mean(axis=0)
+    spread = parts.sum(axis=1).std() or 1.0
+    size = parts / spread
+    found = np.sign(size) * ((np.abs(size) > 0.2).astype(int) + (np.abs(size) > 0.75))
+    return found.astype(int).tolist()
+
+
 def quali_weekends(predictions, rows):
     """Each qualifying session: the model's order and chances, and the outcome.
 
@@ -74,8 +93,9 @@ def quali_weekends(predictions, rows):
                         "chances": [
                             round(float(p), 4) for p in (x.pole_model, x.top3_model, x.q3_model)
                         ],
+                        "why": why,
                     }
-                    for x in here.itertuples()
+                    for x, why in zip(here.itertuples(), levels(here, quali.FACTORS), strict=True)
                 ]
             },
         }
@@ -104,8 +124,9 @@ def race_weekends(predictions, teams):
                             round(float(p), 4)
                             for p in (x.p_win_rating, x.p_podium_rating, x.p_points_rating)
                         ],
+                        "why": why,
                     }
-                    for x in here.itertuples()
+                    for x, why in zip(here.itertuples(), levels(here, race.FACTORS), strict=True)
                 ]
             },
         }
