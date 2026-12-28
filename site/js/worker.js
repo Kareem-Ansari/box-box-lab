@@ -3,7 +3,10 @@
 import { liveRow, outlook } from "./stops.js";
 import { pitWindow, samples } from "./strategy.js";
 
-self.onmessage = ({ data }) => {
+self.onmessage = ({ data, origin }) => {
+  // Only the page that started this worker can reach it, and such messages carry no
+  // origin. Refuse anything else, in case this code is ever reused somewhere it can.
+  if (origin !== "") return;
   try {
     const { model, name, states, gaps } = data;
     const circuit = model.circuits[name];
