@@ -54,6 +54,14 @@ export function problem(answer, facts, factsAsText, everyone) {
   const known = new Set(numbers(factsAsText));
   if (numbers(answer).some((n) => !known.has(n))) return "unknown number";
 
+  // Agreeing that someone else is the favourite, as a leading question invites.
+  const [, ...others] = facts.drivers;
+  const crowned = (d) =>
+    [plain(d.name), shortName(d.name)].some((name) =>
+      new RegExp(`(?<![\\p{L}])${escape(name)} is (a |the )?favou?rite`, "iu").test(flat),
+    );
+  if (others.some(crowned)) return "wrong favourite";
+
   // A percentage must belong to a driver named in its sentence, or the last one named.
   let subjects = facts.drivers.slice(0, 1);
   for (const sentence of answer.split(/(?<=[.!?])\s+/)) {

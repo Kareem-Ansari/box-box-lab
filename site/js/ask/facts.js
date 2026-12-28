@@ -16,9 +16,9 @@ export const VIEWS = {
     outcomes: ["winning", "finishing on the podium (top 3)", "scoring points (top 10)"],
     factors: [
       "starting position",
-      "driver's form at earlier races",
-      "car's form at earlier races",
-      "car's reliability",
+      "the driver's recent results",
+      "the car's recent results",
+      "how reliable the car has been",
     ],
   },
 };
@@ -97,6 +97,7 @@ export function factsText(facts) {
     "It ignores weather and anything that happens during the session.",
     `Chances given for each driver: ${about.outcomes.join("; ")}.`,
     `Factors the model uses: ${about.factors.join("; ")}.`,
+    `The favourite is ${facts.drivers[0].name}. Second most likely: ${facts.drivers[1]?.name}. Third: ${facts.drivers[2]?.name}.`,
     "Drivers, favourite first:",
   ];
   for (const d of facts.drivers) {

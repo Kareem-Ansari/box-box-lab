@@ -16,8 +16,9 @@ beside our own model, so it never explains a different model's prediction.
 4. Code (`site/js/ask/check.js`) refuses the reply if it has a number that is not in the facts,
    a percentage beside the wrong driver, a driver or team not in the session, a link, markup,
    a lap time, betting words or a number written in words.
-5. A refused reply, a used-up allowance or an unreachable Worker gives a ready-made answer
-   written by code (`template.js`), and the page says which it was.
+5. A refused reply, a model that gives up, a used-up allowance or an unreachable Worker gives a
+   ready-made answer written by code (`template.js`) if the question is one the numbers cover,
+   and the page says which it was.
 
 **What the check cannot do:** judge reasoning. "Alpha is favourite because of the car", when
 the car hardly matters, would pass. The accuracy test and reading its answers cover that.
