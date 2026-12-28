@@ -3,14 +3,7 @@
 import { element } from "../dom.js";
 import { ENDPOINT } from "./config.js";
 import { sessionFacts } from "./facts.js";
-import { readyAnswer, UNKNOWN } from "./template.js";
-
-const WHY_NOT = {
-  rejected: "The AI's answer failed our fact check, so here is a ready-made one.",
-  limit: "The AI has used up today's free allowance, so here is a ready-made answer.",
-  slow: "Too many questions at once. Wait a minute for the AI. Here is a ready-made answer.",
-  error: "The AI could not be reached, so here is a ready-made answer.",
-};
+import { shown } from "./shown.js";
 
 async function askWorker(body) {
   try {
@@ -24,15 +17,6 @@ async function askWorker(body) {
   } catch {
     return { status: "error" };
   }
-}
-
-// What to show for one reply from the Worker: the answer and where it came from.
-function shown(reply, question, facts) {
-  if (reply.status === "answered" && typeof reply.answer === "string") {
-    return [reply.answer, "Written by AI. Its names and numbers were checked against the model's."];
-  }
-  if (reply.status === "unknown") return [UNKNOWN, ""];
-  return [readyAnswer(question, facts), WHY_NOT[reply.status] ?? WHY_NOT.error];
 }
 
 function suggestions(facts) {

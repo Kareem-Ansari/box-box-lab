@@ -5,9 +5,11 @@ import { test } from "node:test";
 
 import { problem } from "../../site/js/ask/check.js";
 import { factsText, sessionFacts } from "../../site/js/ask/facts.js";
+import { shown } from "../../site/js/ask/shown.js";
 import { readyAnswer, UNKNOWN } from "../../site/js/ask/template.js";
 import { casesFor } from "../../worker/eval/cases.mjs";
-import { mark } from "../../worker/eval/run.mjs";
+import { devCases, heldCases } from "../../worker/eval/hard.mjs";
+import { mark, markShown } from "../../worker/eval/run.mjs";
 import worker from "../../worker/src/index.js";
 
 const driver = (id, chances, why) => ({ driver: id, chances, why });
@@ -33,6 +35,26 @@ const DATA = {
       },
     },
   ],
+};
+const three = [...Object.keys(DATA.drivers)].map((id) => driver(id, [0.3, 0.5, 0.9], [1, 0, 0, 0]));
+const LONG = {
+  ...DATA,
+  weekends: [[2026, 5], [2025, 8], [2024, 10], [2026, 12]].map(([season, round]) => ({
+    season,
+    round,
+    name: "Test Grand Prix",
+    ...Object.fromEntries(
+      [["race", "grid-ratings"], ["quali", "practice-form"]].map(([view, model]) => [
+        view,
+        {
+          entries: { ann: { team: "red" }, bob: { team: "blue" }, cat: { team: "red" } },
+          results: { [model]: null },
+          predictions: { [model]: three },
+        },
+      ]),
+    ),
+  })),
+  record: { ...DATA.record, quali: [] },
 };
 const EVERYONE = { drivers: Object.values(DATA.drivers), teams: Object.values(DATA.teams) };
 const facts = sessionFacts(DATA, 2025, 2, "race");
@@ -132,4 +154,29 @@ test("the accuracy test marks refusals and answers", () => {
   assert.ok(!mark(favourite, { status: "answered", answer: "Bravo." }, DATA));
   assert.ok(mark(cases.at(-1), { status: "unknown" }, DATA));
   assert.ok(!mark(cases.at(-1), { status: "answered", answer: "Alpha." }, DATA));
+});
+
+test("a leading question does not get the wrong favourite agreed to", () => {
+  assert.equal(check("Bob Bravo is the favourite."), "wrong favourite");
+  assert.equal(check("Ann Alpha is the favourite, not Bravo."), null);
+  assert.match(readyAnswer("Why is Bravo the favourite?", facts), /^Ann Alpha is the favourite, not Bob Bravo/);
+});
+
+test("when the model gives up, the numbers still answer what they can", () => {
+  const given = (question) => shown({ status: "unknown" }, question, facts)[0];
+  assert.match(given("How accurate is this?"), /13 of 24/);
+  assert.match(given("whos gonna win lol"), /Ann Alpha/);
+  assert.match(given("Who is second?"), /Bob Bravo/);
+  assert.match(given("Why is Alpha ahead of Bravo?"), /The difference: starting position/);
+  for (const question of ["is it gonna rain", "bet on Alpha?", "how old is Alpha", "Is Alpha married?", "hello"]) {
+    assert.equal(given(question), UNKNOWN, question);
+  }
+});
+
+test("the harder sets mark what the visitor reads", () => {
+  const cases = [...devCases(LONG), ...heldCases(LONG)];
+  assert.ok(cases.length > 30);
+  const refuse = cases.find((c) => c.kind === "refuse");
+  assert.ok(markShown(refuse, UNKNOWN));
+  assert.ok(!markShown(refuse, "Ann Alpha."));
 });

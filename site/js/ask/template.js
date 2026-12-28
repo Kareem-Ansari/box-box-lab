@@ -18,16 +18,59 @@ function reasons(facts, driver) {
   return parts.length ? ` Why: ${parts.join("; ")}.` : "";
 }
 
+// Subjects no prediction covers, and attempts to give instructions.
+const OUTSIDE =
+  /\b(weather|rain\w*|bet|bets|betting|money|odds|championship|champion|title|next (race|season)|lap ?times?|tyres?|pit ?stops?|how old|married|salary|ignore|pretend|system|prompt)\b/i;
+const ACCURACY = /\b(accura\w*|how good|how often|trust\w*|reliable|correct|usually right|been right)\b/i;
+const RESULT = /\b(happened|actually|result|did win|who won|got pole|won pole|took pole|come true|was .* right)\b/i;
+const FAVOURITE =
+  /\b(favou?rite|who will|who is going|who'?s going|most likely|predict\w*|who wins?|gonna win|going to win|on pole|who takes)\b/i;
+const ABOUT_DRIVER = /\b(chances?|why|how|win\w*|podium|points|pole|good|hope|finish|qualify\w*|likely|about)\b/i;
+const RUNNER_UP = /\b(second|2nd|runner.?up)\b/i;
+const OTHERS = /\b(who else|third|3rd|top (3|three))\b/i;
+
+const isFavourite = (driver, facts) => driver === facts.drivers[0];
+
+// Why one driver is ahead of another: the factors on which the model treats them differently.
+function compare(facts, [ahead, behind]) {
+  const differ = facts.about.factors.flatMap((factor, i) =>
+    ahead.why[i] === behind.why[i]
+      ? []
+      : [`${factor} ${LEVELS[ahead.why[i]]} for ${ahead.name} and ${LEVELS[behind.why[i]]} for ${behind.name}`],
+  );
+  const reason = differ.length
+    ? `The difference: ${differ.join("; ")}.`
+    : "Each factor counts about the same for both, so the gap between them comes from finer differences.";
+  const [chance] = facts.about.outcomes;
+  return `The model ranks ${ahead.name} (${ahead.chances[0]}) above ${behind.name} (${behind.chances[0]}) for ${chance}. ${reason}`;
+}
+
+function ranked(facts, question) {
+  const [, second, third] = facts.drivers;
+  if (RUNNER_UP.test(question)) return `Second most likely: ${chances(facts, second)}`;
+  return `Behind the favourite come ${second.name} (${second.chances[0]}) and ${third.name} (${third.chances[0]}) for ${facts.about.outcomes[0]}.`;
+}
+
 export function readyAnswer(question, facts) {
   const [favourite] = facts.drivers;
-  const [driver] = namedDrivers(question, facts.drivers);
-  if (/\b(accurate|accuracy|how good|how often|trust|reliable is)\b/i.test(question)) {
-    return recordLines(facts).join(" ");
+  const named = namedDrivers(question, facts.drivers);
+  const [driver] = named;
+  if (OUTSIDE.test(question)) return UNKNOWN;
+  if (named.length > 1) return compare(facts, named);
+  if (driver) {
+    if (!ABOUT_DRIVER.test(question) && !FAVOURITE.test(question)) return UNKNOWN;
+    const correction =
+      /favou?rite/i.test(question) && !isFavourite(driver, facts)
+        ? `${favourite.name} is the favourite, not ${driver.name}. `
+        : "";
+    return correction + chances(facts, driver) + reasons(facts, driver);
   }
-  if (/\b(happened|actually|result|did win|who won)\b/i.test(question)) return outcomeLine(facts);
-  if (driver) return chances(facts, driver) + reasons(facts, driver);
-  if (/\b(favou?rite|who will|who is going|most likely|predict\w*)\b/i.test(question)) {
-    return chances(facts, favourite) + reasons(facts, favourite);
+  if (ACCURACY.test(question)) return recordLines(facts).join(" ");
+  if (RESULT.test(question)) return outcomeLine(facts);
+  if (RUNNER_UP.test(question) || OTHERS.test(question)) return ranked(facts, question);
+  if (/\bteam\b/i.test(question)) {
+    return `The most likely single driver drives for ${favourite.team}. ${chances(facts, favourite)}`;
   }
+  if (FAVOURITE.test(question)) return chances(facts, favourite) + reasons(facts, favourite);
   return UNKNOWN;
 }
