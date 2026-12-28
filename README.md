@@ -9,11 +9,12 @@ championships, on a free static site. Work in progress.
 | Tyre wear model | First version, only slightly better than its baselines |
 | Race win, podium and points odds | First version |
 | Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
-| Qualifying, championships, website | Not built yet |
+| Web page for the pit window | First version, on your computer only, see [docs/web.md](docs/web.md) |
+| Qualifying, championships | Not built yet |
 
 ## Run
 
-Needs Python 3.15 and git.
+Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
 
     python3 -m venv .venv && source .venv/bin/activate
     pip install --require-hashes -r requirements.txt
@@ -29,6 +30,9 @@ Needs Python 3.15 and git.
     python -m boxbox likely-stop --race "Bahrain Grand Prix" --compound MEDIUM
     python -m boxbox pit-backtest        # score the pit models (several minutes)
 
+    python -m boxbox web-export          # numbers for the web page, to site/data/
+    python -m http.server -d site --bind 127.0.0.1 8000   # then open http://127.0.0.1:8000
+
     python -m boxbox download-results    # race results to data/
     python -m boxbox race-backtest       # score the odds model, write results/race/
     python -m boxbox race-predict --year 2026 --round 23
@@ -42,6 +46,7 @@ Needs Python 3.15 and git.
 
     boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, circuits.py,
                 strategy.py, stops.py, pit_backtest.py, race.py, __main__.py
+    site/       the web page: plain HTML, CSS and JavaScript, no packages or build step
     tests/      checks for the downloads, cleaning and models
     docs/       how each model works and how well it does
 
