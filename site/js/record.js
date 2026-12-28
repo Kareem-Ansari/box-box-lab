@@ -3,12 +3,12 @@
 import { element } from "./dom.js";
 import { MODELS } from "./models.js";
 
-function table(caption, headings, rows) {
+function table(caption, headings, rows, marked) {
   const head = headings.map((text) => element("th", { scope: "col" }, text));
   const body = rows.map(([label, ...cells]) =>
     element(
       "tr",
-      {},
+      label === marked ? { class: "picked" } : {},
       element("th", { scope: "row" }, label),
       ...cells.map((cell) => element("td", {}, cell)),
     ),
@@ -27,28 +27,32 @@ function table(caption, headings, rows) {
 }
 
 // One row per model and one column per season, for one of the counted measures.
-function bySeason(caption, seasons, text) {
+// `model` is the id of a row to pick out.
+function bySeason(caption, seasons, text, model) {
   const ids = Object.keys(seasons[0].models);
   return table(
     caption,
     ["", ...seasons.map((s) => String(s.season))],
     ids.map((id) => [MODELS[id].name, ...seasons.map((s) => text(s.models[id], s))]),
+    MODELS[model]?.name,
   );
 }
 
-export function qualiTables(seasons) {
+export function qualiTables(seasons, model) {
+  const row = (caption, text) => bySeason(caption, seasons, text, model);
   return [
-    bySeason("Picked the fastest driver (pole)", seasons, (m, s) => `${m.poleRight} of ${s.sessions}`),
-    bySeason("Drivers named correctly in the top 10", seasons, (m) => `${m.top10Right}`),
-    bySeason("Average places each driver was off by", seasons, (m) => m.placesOff.toFixed(2)),
+    row("Picked the fastest driver (pole)", (m, s) => `${m.poleRight} of ${s.sessions}`),
+    row("Drivers named correctly in the top 10", (m) => `${m.top10Right}`),
+    row("Average places each driver was off by", (m) => m.placesOff.toFixed(2)),
   ];
 }
 
-export function raceTables(seasons) {
+export function raceTables(seasons, model) {
+  const row = (caption, text) => bySeason(caption, seasons, text, model);
   return [
-    bySeason("Favourite won the race", seasons, (m, s) => `${m.winnerRight} of ${s.races}`),
-    bySeason("Of 3 picks for the podium, how many got there", seasons, (m) => `${m.podiumRight}`),
-    bySeason("Of 10 picks for points, how many scored", seasons, (m) => `${m.pointsRight}`),
+    row("Favourite won the race", (m, s) => `${m.winnerRight} of ${s.races}`),
+    row("Of 3 picks for the podium, how many got there", (m) => `${m.podiumRight}`),
+    row("Of 10 picks for points, how many scored", (m) => `${m.pointsRight}`),
   ];
 }
 

@@ -7,6 +7,8 @@ export const MODELS = {
   "practice-form": { name: "Practice and recent form", method: "weighted sum" },
   "season-sim": { name: "Season simulator", method: "10,000 played-out seasons" },
   "grid-ratings": { name: "Starting position and ratings", method: "logistic regression" },
+  "forest-blend": { name: "Blend of logistic and forest", method: "average of two models" },
+  "random-forest": { name: "Random forest", method: "hundreds of decision trees vote" },
   "strategy-search": { name: "Strategy search", method: "tries every plan" },
   "likely-stop": { name: "Likely stop", method: "logistic regression" },
   "usual-stint": { name: "Usual tyre life", method: "simple average" },

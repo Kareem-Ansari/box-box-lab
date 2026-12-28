@@ -113,7 +113,7 @@
         "name": "Random forest",
         "values": [
           "0.103",
-          null
+          "0.089"
         ],
         "key": [
           "Random forest, extra inputs"
@@ -202,7 +202,7 @@
         "name": "Random forest",
         "values": [
           "0.224",
-          null
+          "0.195"
         ],
         "key": [
           "Random forest, extra inputs"
@@ -291,7 +291,7 @@
         "name": "Random forest",
         "values": [
           "0.463",
-          null
+          "0.459"
         ],
         "key": [
           "Random forest, extra inputs"
