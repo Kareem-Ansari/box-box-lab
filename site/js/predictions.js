@@ -15,10 +15,9 @@ const VIEWS = {
     title: "Favourite to be fastest (pole position)",
     when: "Predicted after practice, before qualifying.",
     columns: ["Pole", "Top 3", "Top 10"],
-    result: "Qualified",
-    actual: (entry) => entry.actual,
     detail: (entry) => (entry.practice ? "" : "no practice lap, judged on past races"),
-    happened: (entry) => `Actually qualified ${ordinal(entry.actual)}.`,
+    happened: (place) => `Actually qualified ${ordinal(place)}.`,
+    winner: (name) => `Pole went to ${name}.`,
     record: (record) => [
       element(
         "p",
@@ -40,13 +39,10 @@ const VIEWS = {
     title: "Favourite to win",
     when: "Predicted after qualifying, once the starting order was known.",
     columns: ["Win", "Podium", "Points"],
-    result: "Finished",
-    actual: (entry) => entry.finish,
-    detail: (entry) => (entry.start === null ? "started in the pit lane" : `started ${ordinal(entry.start)}`),
-    happened: (entry) =>
-      entry.finish === null
-        ? "Did not finish the race."
-        : `Actually finished ${ordinal(entry.finish)}.`,
+    detail: () => "",
+    happened: (place) =>
+      place === null ? "Did not finish the race." : `Actually finished ${ordinal(place)}.`,
+    winner: (name) => `${name} won.`,
     record: (record) => [
       element(
         "p",
@@ -84,16 +80,15 @@ function chanceCell(share) {
 }
 
 function standings(view, part) {
-  const headings = ["#", "Driver", ...view.columns, view.result].map((text) =>
+  const headings = ["#", "Driver", ...view.columns].map((text) =>
     element("th", { scope: "col" }, text),
   );
   const rows = part.predictions[view.model].map(({ driver, chances }, i) => {
     const entry = part.entries[driver];
-    const actual = view.actual(entry);
     const under = [data.teams[entry.team], view.detail(entry)].filter(Boolean).join(" · ");
     return element(
       "tr",
-      actual === 1 ? { class: "first" } : {},
+      driver === part.results[view.model].winner ? { class: "first" } : {},
       element("td", {}, String(i + 1)),
       element(
         "th",
@@ -102,7 +97,6 @@ function standings(view, part) {
         element("span", { class: "under" }, under),
       ),
       ...chances.map(chanceCell),
-      element("td", {}, actual === null ? "Out" : ordinal(actual)),
     );
   });
   return element(
@@ -113,8 +107,10 @@ function standings(view, part) {
   );
 }
 
-function verdict(view, entry) {
-  return view.actual(entry) === 1 ? "The model called it: they came 1st." : view.happened(entry);
+function verdict(view, { winner, favourite }) {
+  if (favourite === 1) return "The model called it: they came 1st.";
+  const first = winner === null ? "" : ` ${view.winner(data.drivers[winner])}`;
+  return `${view.happened(favourite)}${first}`;
 }
 
 function headline(view, part) {
@@ -127,7 +123,7 @@ function headline(view, part) {
       "p",
       {},
       `${short(share)} chance, about 1 in ${Math.max(1, Math.round(1 / share))}. `,
-      verdict(view, part.entries[favourite.driver]),
+      verdict(view, part.results[view.model]),
     ),
     element("p", { class: "note" }, view.when),
     modelTag(view.model),
@@ -158,8 +154,7 @@ function show() {
       element(
         "p",
         { class: "note" },
-        "Listed in the order the model expected. The highlighted row is who really came first. " +
-          (chosen.get("view") === "race" ? "Out means they did not finish." : ""),
+        "Listed in the order the model expected. The highlighted row is who really came first.",
       ),
       element("div", { class: "scroll" }, standings(view, part)),
     ),

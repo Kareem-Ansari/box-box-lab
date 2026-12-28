@@ -52,30 +52,30 @@ class Qualifying(unittest.TestCase):
         after = published(results, practice)[(2025, 3)]
 
         self.assertEqual(before["predictions"], after["predictions"])
-        self.assertNotEqual(before["entries"], after["entries"])
+        self.assertNotEqual(before["results"], after["results"])
 
 
 class Race(unittest.TestCase):
-    def test_favourite_comes_first_and_an_unclassified_car_has_no_finish(self):
+    def test_only_the_winner_and_the_favourites_place_are_written_out(self):
         predictions = pd.DataFrame(
             {
                 "year": 2024,
                 "round": 1,
                 "driverId": ["ann", "bob"],
-                "finish": [np.nan, 1.0],
+                "finish": [1.0, np.nan],
                 "p_win_rating": [0.3, 0.7],
                 "p_podium_rating": [0.8, 0.9],
                 "p_points_rating": [0.9, 0.9],
             }
         )
-        keys = [(2024, 1, "ann"), (2024, 1, "bob")]
-        teams = dict.fromkeys(keys, "red")
-        starts = dict(zip(keys, [None, 1], strict=True))
-        race = web_predictions.race_weekends(predictions, teams, starts)[(2024, 1)]
+        teams = dict.fromkeys([(2024, 1, "ann"), (2024, 1, "bob")], "red")
+        race = web_predictions.race_weekends(predictions, teams)[(2024, 1)]
 
         shown = race["predictions"][web_predictions.RACE_MODEL]
         self.assertEqual([x["driver"] for x in shown], ["bob", "ann"])
-        self.assertIsNone(race["entries"]["ann"]["finish"])
+        result = race["results"][web_predictions.RACE_MODEL]
+        self.assertEqual(result, {"winner": "ann", "favourite": None})  # bob did not finish
+        self.assertEqual(race["entries"], {"ann": {"team": "red"}, "bob": {"team": "red"}})
         json.dumps(race, allow_nan=False)  # plain numbers only
 
 

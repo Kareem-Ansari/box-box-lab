@@ -3,8 +3,11 @@
     python -m boxbox web-export     # -> site/data/predictions.json
 
 The page shows past races beside what happened, so every prediction here comes from the
-backtests: each one is fitted and fed with only what was known before it. The actual
-results are stored next to the predictions, never inside them.
+backtests: each one is fitted and fed with only what was known before it.
+
+Of the real results, only two things per session are written out: who came first, and
+where each model's favourite ended up. Full classifications and starting grids are left out
+on purpose, to publish as little of the championship's results as the page needs.
 
 Predictions are listed under a model id. Adding a second model is another entry there,
 and in site/js/models.js, which names them.
@@ -28,8 +31,18 @@ def names(table_name, ids, path=results.ARCHIVE):
     return {i: table[i] for i in sorted(ids)}
 
 
+def outcome(here, column):
+    """The real winner and where the favourite came. `here` has the favourite first."""
+    winner = here.loc[here[column] == 1, "driverId"]
+    place = here[column].iloc[0]
+    return {
+        "winner": None if winner.empty else winner.iloc[0],
+        "favourite": None if pd.isna(place) else int(place),  # None: did not finish
+    }
+
+
 def quali_weekends(predictions, rows):
-    """Each qualifying session: the model's order and chances, then what happened.
+    """Each qualifying session: the model's order and chances, and the outcome.
 
     `predictions` is quali_backtest.walk_forward() and `rows` the table it came from.
     """
@@ -42,13 +55,10 @@ def quali_weekends(predictions, rows):
         here = here.sort_values(["score_model", "driverId"])
         sessions[key] = {
             "entries": {
-                x.driverId: {
-                    "team": x.team,
-                    "actual": int(x.position),
-                    "practice": bool(x.has_practice),
-                }
+                x.driverId: {"team": x.team, "practice": bool(x.has_practice)}
                 for x in here.itertuples()
             },
+            "results": {QUALI_MODEL: outcome(here, "position")},
             "predictions": {
                 QUALI_MODEL: [
                     {
@@ -64,11 +74,11 @@ def quali_weekends(predictions, rows):
     return sessions
 
 
-def race_weekends(predictions, teams, starts):
-    """Each race: the odds, favourite first, then what happened.
+def race_weekends(predictions, teams):
+    """Each race: the odds, favourite first, and the outcome.
 
-    `predictions` is race.walk_forward(). `teams` and `starts` give each driver's team
-    and printed grid position, keyed by (year, round, driverId).
+    `predictions` is race.walk_forward(). `teams` gives each driver's team,
+    keyed by (year, round, driverId).
     """
     races = {}
     for key, here in predictions.groupby(["year", "round"]):
@@ -76,14 +86,8 @@ def race_weekends(predictions, teams, starts):
             ["p_win_rating", "p_podium_rating", "driverId"], ascending=[False, False, True]
         )
         races[key] = {
-            "entries": {
-                x.driverId: {
-                    "team": teams[(*key, x.driverId)],
-                    "start": starts[(*key, x.driverId)],
-                    "finish": None if pd.isna(x.finish) else int(x.finish),
-                }
-                for x in here.itertuples()
-            },
+            "entries": {d: {"team": teams[(*key, d)]} for d in here["driverId"]},
+            "results": {RACE_MODEL: outcome(here, "finish")},
             "predictions": {
                 RACE_MODEL: [
                     {
@@ -205,14 +209,10 @@ def build():
     started = results.load(min(SEASONS))
     keys = list(zip(started["year"], started["round"], started["driverId"], strict=True))
     teams = dict(zip(keys, started["constructorId"], strict=True))
-    starts = {
-        key: None if pd.isna(grid) else int(grid)  # None: started from the pit lane
-        for key, grid in zip(keys, started["gridPositionNumber"], strict=True)
-    }
     race_names = results.race_names().set_index(["year", "round"])["race"].to_dict()
     weekends = combine(
         quali_weekends(quali_predictions, rows),
-        race_weekends(race_predictions, teams, starts),
+        race_weekends(race_predictions, teams),
         race_names,
     )
     weights, _ = quali.fit(rows)

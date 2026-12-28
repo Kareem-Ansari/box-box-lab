@@ -4,7 +4,7 @@ A static site with three pages:
 
 | Page | Shows |
 |---|---|
-| `index.html` | Qualifying chances and race odds for every weekend from 2024, beside what happened |
+| `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
 | `models.html` | Which model makes each prediction, how it works and how often it was right |
 
@@ -77,7 +77,10 @@ The numbers written as text in `models.html` (pit window scores) are copied from
   commercial. That lowers the risk but is not permission. This is not legal advice.
 - The exported files hold predictions, fitted numbers, averages and results. No lap or sector
   times (checked December 2026).
-- They do hold the qualifying and finishing position of every driver at every weekend shown,
-  which is the part closest to what the guidelines restrict.
+- Of the real results they hold only the winner (or pole sitter) and where the model's
+  favourite came, plus season scores. Full classifications and starting grids are left out,
+  because the guidelines bar reproducing substantial parts of the results. This lowers the
+  risk and does not remove it. To show full results again, revert the commit that removed
+  them.
 - Every page footer carries the guidelines' two-sentence disclaimer. Not followed: the
   guidelines' styling of the marks (capitals or a trade mark sign) in event names.
