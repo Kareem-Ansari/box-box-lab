@@ -559,3 +559,86 @@ table {
     display: none;
   }
 }
+
+/* Models page */
+
+h3 {
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.used {
+  font-weight: 700;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+}
+
+.maths {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+/* A long formula scrolls on its own, so the page never does. */
+.formula {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  padding: 0.25rem 0;
+}
+
+.scores th,
+.scores td {
+  vertical-align: bottom;
+}
+
+.scores td {
+  width: 5.5rem;
+}
+
+.scores th small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.scores svg {
+  display: block;
+  width: 100%;
+  height: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.scores .in-use {
+  font-weight: 700;
+}
+
+.bar.tried {
+  fill: var(--quiet);
+}
+
+.glance th,
+.glance td {
+  padding: 0.4rem 0.35rem 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.glance {
+  font-size: 0.9rem;
+}
+
+.glance thead th {
+  font-size: 0.8rem;
+  color: var(--quiet);
+}
