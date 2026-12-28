@@ -38,6 +38,11 @@ USUAL_LAP = 90.0  # seconds, for a circuit never raced before
 PACE_DOUBT = 0.5  # share of the measured pace misses that is real difference between cars
 GRID_EDGE = 0.002  # share of a lap: what each step up the grid (in logs) is worth
 
+SAME_LAP = 5  # laps: stops closer than this are not worth listing as another plan
+# Gaps in score too small to believe, given how rough the inputs are (a judgement).
+CLOSE = {"win": 0.02, "podium": 0.03, "finish": 0.2}
+ALTERNATIVES = 2
+
 AIMS = {"win": "win the race", "podium": "win or reach the podium", "finish": "finish higher"}
 
 
@@ -252,6 +257,42 @@ def outcome(plan, positions):
     )
 
 
+def shortlist(tried):
+    """The best screened plans, plus the best for each number of stops."""
+    chosen = tried[:SHORTLIST]
+    for stops in (1, 2):
+        first = next((o for o in tried if len(o.plan.stops) == stops), None)
+        if first and first not in chosen:
+            chosen.append(first)
+    return chosen
+
+
+def differs(a, b):
+    """Is plan `b` another choice from `a`, not just the same one a few laps apart?"""
+    if a.compounds != b.compounds:
+        return True
+    return any(abs(x - y) >= SAME_LAP for x, y in zip(a.stops, b.stops, strict=True))
+
+
+def alternatives(outcomes, aim):
+    """Plans about as good as the first, and the best one with another number of stops.
+
+    `outcomes` is best first. The second answer is None if one of the close plans
+    already has another number of stops, or none was tried.
+    """
+    best, rest = outcomes[0], outcomes[1:]
+    close = []
+    for o in rest:
+        near = best.score(aim) - o.score(aim) <= CLOSE[aim]
+        if near and all(differs(shown.plan, o.plan) for shown in [best, *close]):
+            close.append(o)
+    close = close[:ALTERNATIVES]
+    stops = len(best.plan.stops)
+    if any(len(o.plan.stops) != stops for o in close):
+        return close, None
+    return close, next((o for o in rest if len(o.plan.stops) != stops), None)
+
+
 def recommend(race, cars=None, screen_races=SCREEN_RACES, final_races=FINAL_RACES):
     """For each car (index into race.drivers): the shortlisted plans, best first."""
     pool = candidates(race.setup)
@@ -262,7 +303,7 @@ def recommend(race, cars=None, screen_races=SCREEN_RACES, final_races=FINAL_RACE
         aim = aim_for(race.grid[car])
         tried = [outcome(plan, screen.try_plan(car, plan)) for plan, _ in pool]
         tried.sort(key=lambda o: o.score(aim), reverse=True)
-        best = [outcome(o.plan, final.try_plan(car, o.plan)) for o in tried[:SHORTLIST]]
+        best = [outcome(o.plan, final.try_plan(car, o.plan)) for o in shortlist(tried)]
         answers[car] = sorted(best, key=lambda o: o.score(aim), reverse=True)
     return answers
 
@@ -301,14 +342,29 @@ def describe(past, season, race_name, track, laps=None, driver=None):
     print(f"{season} {race_name}, {race.setup.laps} laps: suggested strategies")
     if here["wet_race"].any():
         print("This was a wet race. These are dry-weather plans.")
+    print("Tyre wear is the same for every car here, so many drivers get the same first choice.")
+    print('Plans listed as "about as good" are too close to tell apart.')
     for car, outcomes in answers.items():
         slot = "pit lane" if np.isnan(race.grid[car]) else f"P{race.grid[car]:.0f}"
         aim = aim_for(race.grid[car])
         print(f"\n{slot:>8}  {race.drivers[car]}  (aim: {AIMS[aim]})")
-        for number, o in enumerate(outcomes[: 3 if driver else 1], start=1):
-            label = f"{number}. " if driver else ""
-            print(f"          {label}{tell(race.setup, o.plan)}")
-            print(
-                f"             win {o.win:.0%}, podium {o.podium:.0%}, points {o.points:.0%},"
-                f" average finish {o.finish:.1f}"
-            )
+        print(f"          {tell(race.setup, outcomes[0].plan)}")
+        print(f"             {chances_of(outcomes[0])}")
+        close, other = alternatives(outcomes, aim)
+        for o in close:
+            print(f"          about as good: {tell(race.setup, o.plan)}")
+            if driver:
+                print(f"             {chances_of(o)}")
+        if other:
+            label = "another number of stops, worse"
+            if outcomes[0].score(aim) - other.score(aim) <= CLOSE[aim]:
+                label = "another number of stops, about as good"
+            print(f"          {label}: {tell(race.setup, other.plan)}")
+            print(f"             {chances_of(other)}")
+
+
+def chances_of(o):
+    return (
+        f"win {o.win:.0%}, podium {o.podium:.0%}, points {o.points:.0%},"
+        f" average finish {o.finish:.1f}"
+    )

@@ -65,10 +65,27 @@ interval includes no difference). It has not kept up with how often pole won lat
 
 Taking other cars into account does **not** bring the advice closer to what teams do.
 
-## How much the starting position changes the plan
-Often not at all. Where passing is fairly easy (Bahrain, for example) the fastest plan is best
-from anywhere on the grid. It matters more where passing is hard: at Monaco the simulator moves
-the stop earlier for cars further back.
+## Why many drivers get the same plan
+- Tyre wear, tyre pace and pit loss are the same for every car. Only pace, starting position and
+  traffic differ.
+- One driver's tyre wear cannot yet be told apart before a race. On 2020-24, a driver's or team's
+  earlier wear is weakly related to the next race (correlation 0.15), practice long runs hardly at
+  all (0.04), and using them did not reduce the error on 2023-24.
+- Several plans are usually near-equal. Each driver is therefore shown the first choice, up to two
+  plans "about as good", and the best plan with another number of stops. "About as good" means
+  within 2 points of win chance (pole), 3 points of win plus podium chance (2nd to 5th) or 0.2
+  places (the rest). Those margins are a judgement, not a measurement.
+
+Starting position changes the plan mainly where passing is hard, such as Monaco.
+
+## Known weaknesses of the plans
+- **Too few stops.** The advice mostly stops once. In dry 2020-24 races with no safety car, teams
+  stopped two or more times 60% of the time.
+- **Stop laps lean on the wear forecast.** It was not far off on average in 2020-24, but can be
+  badly wrong for one race: at Monza 2025 tyres wore far less than forecast, and teams stopped
+  much later than advised.
+- Taking a planned stop early under a safety car was tried with 0, 8 and 20 laps' notice on
+  2020-24. It moved the advised stop lap, but hardly changed how well the simulator fits. 8 stays.
 
 ## What this does and does not show
 - It shows the simulator is a reasonable picture of a race. It does **not** show the advised plan
