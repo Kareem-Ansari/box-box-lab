@@ -14,7 +14,7 @@ championships, on a free static site. Work in progress.
 | Web pages: predictions, pit stops, scorecard, models | First version, see [docs/web.md](docs/web.md) |
 | Automatic updates each race weekend | Built, see [docs/web.md](docs/web.md) |
 | Drivers' and teams' championship odds | First version, see [docs/championship.md](docs/championship.md) |
-| Ask a question about a prediction | Built, not switched on, see [docs/assistant.md](docs/assistant.md) |
+| Ask a question about a prediction | First version, see [docs/assistant.md](docs/assistant.md) |
 
 ## Run
 
