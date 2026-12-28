@@ -1,24 +1,62 @@
 # Box Box Lab
 
-Unofficial race strategy predictions: tyre wear, pit windows, qualifying, race odds and both
-championships, on a free static site.
+Predictions for Formula 1 qualifying, races, pit stops and both championships, each shown beside
+how often it has been right. A static site with no server of its own and no running cost.
 
-**[See the live site](https://kareem-ansari.github.io/box-box-lab/)**
+**[See the live site](https://kareem-ansari.github.io/box-box-lab/)** · **[Read the case study](docs/case-study.md)**
 
-Work in progress.
+Unofficial fan project, not associated with the Formula 1 companies.
 
-| Part | State |
+![The scorecard page: the race model against a guess from starting position alone](docs/images/scorecard.png)
+
+| Predictions | Championship | Pit stops |
+|---|---|---|
+| ![Qualifying prediction with a choice of models](docs/images/predictions.png) | ![Championship odds replayed round by round](docs/images/championship.png) | ![Best lap to stop for tyres](docs/images/pit.png) |
+
+## How good it is
+
+Each prediction on past races uses only what was known before it. The models were checked
+against recent seasons while being built, so read these as a little generous. Lower is better
+except for AUC.
+
+| Prediction | Model | Compared with | Result | Period |
+|---|---|---|---|---|
+| Podium (log loss) | 0.209 | starting position only: 0.229 | clearly better | 2024-26, 71 races |
+| Top 10 (log loss) | 0.448 | starting position only: 0.477 | clearly better | 2024-26, 71 races |
+| Race winner (log loss) | 0.099 | starting position only: 0.103 | **not clearly better** | 2024-26, 71 races |
+| Qualifying (places off) | 1.99 and 3.13 | best simple guess: 2.22 and 3.32 | better | 2026 and 2025 |
+| Stop within 3 laps (AUC) | 0.800 | tyre age alone: 0.687 | clearly better | 2025-26 |
+| Drivers' title (Brier score) | 0.181 | current points order: 0.279 | not settled, see below | 2019-24, settings chosen here |
+| Tyre wear (seconds a lap) | 0.376 | no wear at all: 0.378 | **not clearly better** | 2025-26 |
+
+The favourite won 41 of those 71 races, against 42 for whoever started first. The title
+simulator names the champion no more often than the points leader does.
+
+## What is in it
+
+- **Data:** 216,418 laps from 196 races (2018 to 2026), and official results.
+- **Models:** logistic regression for race odds and likely pit stops, a fitted weighted sum for
+  qualifying, an exact search over pit strategies, and a 10,000-run season simulator. Fancier
+  models were tried on the same tests; the case study says what happened.
+- **Site:** plain HTML, CSS and JavaScript. The pit stop models run in the visitor's browser.
+  Visitors can switch models and compare them.
+- **Ask a question:** a language model answers from the site's own numbers, and code rejects
+  answers with a name or number that is not in them.
+- **Engineering:** tests, linting, dependency audit and CodeQL on GitHub Actions; hash-locked
+  packages; browser and accessibility checks in three engines before publishing; an hourly
+  check that rebuilds the site when new data appears (not yet seen on a live race weekend).
+
+| Read about | |
 |---|---|
-| Lap data 2018 to 2026, clean-lap filter | Built |
-| Tyre wear model | First version, only slightly better than its baselines |
-| Race win, podium and points odds | First version |
-| Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
-| Strategy advice per driver after qualifying | First version, see [docs/strategy.md](docs/strategy.md) |
-| Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
-| Web pages: start, predictions, championship, pit stops, scorecard, models | First version, see [docs/web.md](docs/web.md) |
-| Automatic updates each race weekend | Built, see [docs/web.md](docs/web.md) |
-| Drivers' and teams' championship odds | First version, see [docs/championship.md](docs/championship.md) |
-| Ask a question about a prediction | First version, see [docs/assistant.md](docs/assistant.md) |
+| Each model | [race](docs/race-model.md), [qualifying](docs/qualifying.md), [pit window](docs/pit-window.md), [tyre wear](docs/tyre-model.md), [championship](docs/championship.md), [strategy advice](docs/strategy.md) (command line only) |
+| The site and updates | [docs/web.md](docs/web.md) |
+| The question box | [docs/assistant.md](docs/assistant.md) |
+
+## How it was built
+
+I set the goals, made the design and product decisions and tested the results. The code was
+written with Claude Code, an AI coding assistant, and checked with automated tests and backtests
+against simple baselines.
 
 ## Run
 
