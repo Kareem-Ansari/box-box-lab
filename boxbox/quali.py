@@ -27,6 +27,8 @@ FORM_HALF_LIFE = 5  # races
 FAR = 0.04  # a bigger gap from the middle counts as this much (a crash, rain)
 NO_HISTORY = 0.01  # assumed for a driver and team with nothing to go on
 PLACES = {"pole": 1, "top3": 3, "q3": 10}
+# What a driver's predicted gap is made of, for explaining it in words.
+FACTORS = {"practice": ["practice", "team_practice"], "form": ["form", "team_form"]}
 SIMULATIONS = 20_000
 
 
@@ -114,6 +116,16 @@ def predict(rows, weights):
     """Expected gap for each driver in one qualifying, against the middle of the field."""
     gap = sum(rows[name] * weight for name, weight in weights.items())
     return gap - gap.median()
+
+
+def contributions(rows, weights):
+    """How much each factor helps each driver. Higher is better, so a smaller gap."""
+    return pd.DataFrame(
+        {
+            name: -sum(rows[column] * weights[column] for column in columns)
+            for name, columns in FACTORS.items()
+        }
+    )
 
 
 def chances(expected, misses, seed=0):

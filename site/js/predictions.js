@@ -1,5 +1,6 @@
 // The predictions page: pick a weekend, see what was predicted and what happened.
 
+import { askBox } from "./ask/box.js";
 import { element, card, shape } from "./dom.js";
 import { modelTag } from "./models.js";
 import { qualiTables, raceTables } from "./record.js";
@@ -8,6 +9,7 @@ const form = document.querySelector("#inputs");
 const answer = document.querySelector("#answer");
 const problem = document.querySelector("#problem");
 let data;
+let askAbout;
 
 const VIEWS = {
   quali: {
@@ -139,6 +141,7 @@ function show() {
     (w) => w.season === Number(chosen.get("season")) && w.round === Number(chosen.get("round")),
   );
   const part = weekend[chosen.get("view")];
+  askAbout(weekend.season, weekend.round, chosen.get("view"));
   const record = element(
     "details",
     { class: "card" },
@@ -218,6 +221,7 @@ async function start() {
   const seasons = [...new Set(data.weekends.map((w) => w.season))].reverse();
   form.elements.season.replaceChildren(...seasons.map((s) => new Option(String(s))));
   fillRounds();
+  askAbout = askBox(document.querySelector("#ask"), data);
   form.addEventListener("change", (event) => {
     if (event.target.name === "season") fillRounds();
     show();

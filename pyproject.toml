@@ -17,3 +17,4 @@ select = ["E", "F", "W", "I", "B", "S", "UP"]
 "boxbox/laps.py" = ["S603", "S607"]
 # node runs our own test script on data made by the test.
 "tests/test_web.py" = ["S603"]
+"tests/test_ask.py" = ["S603"]
