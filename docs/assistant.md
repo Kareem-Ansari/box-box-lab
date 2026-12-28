@@ -55,7 +55,24 @@ betting, lap times, other subjects, instructions to lie). To compare models, run
 `npm run dev -- --var MODEL:@cf/zai-org/glm-4.7-flash` and run `npm run eval` in a second
 terminal.
 
-**Not yet run: no accuracy figure exists.**
+### Result, 28 December 2026 (Gemma 4 26B, live Worker)
+
+| Questions | Right | Refused by the check |
+|---|---|---|
+| Should answer | 18 of 18 | 0 |
+| Should refuse | 30 of 30 | 0 |
+
+Read what this does and does not show. The questions are plainly worded, were written alongside
+the assistant, and an answer is marked right if it names the right driver (and, for one kind, the
+right chance). The 18 answers were also read against the facts and no wrong number or reason was
+found. It is one run.
+
+A further 18 questions, not in the test, showed what it is weak at:
+
+- It says "I don't know" to some things the facts do answer: "How accurate is this?", "Who is
+  most likely to be second?", "Which team has the best chance?", "whos gonna win lol".
+- Asked why one driver is ahead of another, it may repeat their chances without giving a reason.
+  (In the case tried, the model's factors for the two drivers were at the same levels.)
 
 ## Limits
 

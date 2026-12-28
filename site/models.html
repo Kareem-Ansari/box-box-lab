@@ -312,6 +312,13 @@
         <p>Before the race, each car’s pace is a weighted sum of its qualifying gap <em>q</em>, race pace in earlier races <em>r</em> and practice long runs <em>p</em>:</p><div class="formula"><math display="block"><mrow><msub><mi>pace</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>r</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>p</mi><mi>i</mi></msub></mrow></math></div>        <p>A car that catches the one ahead gets past with a chance that grows with the seconds per lap it has in hand, <em>Δ</em>. Each circuit has its own starting value <em>α</em>:</p><div class="formula"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><mtext>pass</mtext><mo>)</mo></mrow><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>α</mi><mtext>circuit</mtext></msub><mo>+</mo><mi>β</mi><mi>Δ</mi><mo>)</mo></mrow></mrow></math></div>        <p>If it cannot pass, it is held just behind. The chance of each result is the share of simulated races in which it happened.</p>
         </details>
       </section>
+
+      <section class="card" id="assistant">
+        <h2>Ask Box Box Lab: can the answers be trusted?</h2>
+        <p>The question box uses a language model, Google's Gemma 4, run on Cloudflare. It sees only the numbers behind the session on screen, and code rejects any answer with a number or name that is not in them.</p>
+        <p>In a test of 48 questions on 28 December 2026 it answered all 18 that the numbers cover and turned down all 30 that they do not, such as the weather, betting or being told to make something up.</p>
+        <p class="note">The questions were plainly worded and written by the same project, so real visitors will find gaps. It sometimes says it does not know when it could answer, and the check cannot judge its reasoning. <a href="https://github.com/Kareem-Ansari/box-box-lab/blob/main/docs/assistant.md" rel="noopener noreferrer">How it works and was tested</a>.</p>
+      </section>
     </main>
 
     <footer>
