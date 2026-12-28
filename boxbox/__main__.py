@@ -21,6 +21,25 @@ from boxbox import (
 )
 
 
+def safety_cars(args):
+    periods = circuits.neutralisations(
+        circuits.prepare_laps(clean.add_context(pd.read_parquet("data/laps.parquet")))
+    )
+    if args.race is None:
+        table = circuits.safety_car_summary(periods)
+        print("Dry races since 2018 in which one came out, per circuit")
+    else:
+        season = int(periods["season"].max()) + 1
+        track = tyre.circuit(season, args.race)
+        columns = ["season", "laps", "sc_starts", "vsc_starts", "sc_lap1"]
+        table = periods[periods["circuit"] == track][columns].sort_values("season")
+        if table.empty:
+            known = ", ".join(sorted(periods["circuit"].unique()))
+            raise ValueError(f"unknown race {args.race!r}. Known: {known}")
+        print(f"{track}: safety cars in each dry race")
+    print(table.to_string(index=False))
+
+
 def load_car(args):
     """Past laps, the circuit and the car a pit command asks about."""
     history = circuits.History(clean.add_context(pd.read_parquet("data/laps.parquet")))
@@ -55,25 +74,6 @@ def recommend_plans(args):
     year = args.year or int(past.weekends["season"].max())
     track = tyre.circuit(year, args.race)
     recommend.describe(past, year, args.race, track, args.laps, args.driver)
-
-
-def safety_cars(args):
-    periods = circuits.neutralisations(
-        circuits.prepare_laps(clean.add_context(pd.read_parquet("data/laps.parquet")))
-    )
-    if args.race is None:
-        table = circuits.safety_car_summary(periods)
-        print("Dry races since 2018 in which one came out, per circuit")
-    else:
-        season = int(periods["season"].max()) + 1
-        track = tyre.circuit(season, args.race)
-        columns = ["season", "laps", "sc_starts", "vsc_starts", "sc_lap1"]
-        table = periods[periods["circuit"] == track][columns].sort_values("season")
-        if table.empty:
-            known = ", ".join(sorted(periods["circuit"].unique()))
-            raise ValueError(f"unknown race {args.race!r}. Known: {known}")
-        print(f"{track}: safety cars in each dry race")
-    print(table.to_string(index=False))
 
 
 def add_car_options(command, need_compound):
@@ -133,6 +133,9 @@ def build_parser():
     command.add_argument("--gap-ahead", type=float, default=stops.USUAL_GAP, help="seconds")
     command.add_argument("--gap-behind", type=float, default=stops.USUAL_GAP, help="seconds")
 
+    command = add("safety-cars", "safety car and VSC history of each circuit", safety_cars)
+    command.add_argument("--race", help="one circuit, race by race")
+
     command = add("recommend", "suggest each driver's strategy after qualifying", recommend_plans)
     command.add_argument("--race", required=True, help='for example "Bahrain Grand Prix"')
     command.add_argument("--year", type=int, help="default: the latest season with results")
@@ -145,9 +148,6 @@ def build_parser():
         lambda args: recommend_backtest.backtest(args.advice),
     )
     command.add_argument("--advice", action="store_true", help="also compare advice with teams")
-
-    command = add("safety-cars", "safety car and VSC history of each circuit", safety_cars)
-    command.add_argument("--race", help="one circuit, race by race")
 
     add("web-export", "write the numbers the web page runs on", lambda args: web.export())
 
