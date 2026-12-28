@@ -1,10 +1,11 @@
 # Web page
 
-A static site with five pages:
+A static site with six pages:
 
 | Page | Shows |
 |---|---|
 | `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first. Visitors can switch the model that makes them |
+| `championship.html` | Title chances for drivers and teams, replayed round by round from 2019 |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
 | `scorecard.html` | How often the predictions were right: the lead over a simple guess, whether the chances hold up, and every weekend's favourite |
 | `terms.html` | Terms, disclaimer, privacy and how to ask for removal |
@@ -77,6 +78,8 @@ Every new page needs the same footer; a test checks the disclaimer and the terms
 |---|---|
 | `boxbox/web.py` | Writes `model.json`: fitted numbers for the pit window |
 | `boxbox/web_predictions.py` | Writes `predictions.json`: qualifying and race predictions and their scores |
+| `boxbox/web_championship.py` | Writes `championship.json`: title chances after every round |
+| `site/js/championship.js` | The championship page |
 | `boxbox/web_scorecard.py` | The scorecard's numbers, inside `predictions.json` |
 | `site/js/scorecard.js`, `scorecard-charts.js` | The scorecard page and its charts |
 | `boxbox/live.py` | The weekend in progress: who is in it and how they qualified |
@@ -151,5 +154,7 @@ in `models.html` (settings, shares) are not checked, so update them with the mod
   because the guidelines bar reproducing substantial parts of the results. This lowers the
   risk and does not remove it. To show full results again, revert the commit that removed
   them.
+- The championship file holds chances only, plus, per season and championship, the champion
+  and who led on points after each round. No points, positions or results.
 - Every page footer carries the guidelines' two-sentence disclaimer. Not followed: the
   guidelines' styling of the marks (capitals or a trade mark sign) in event names.

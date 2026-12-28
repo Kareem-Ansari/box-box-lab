@@ -17,7 +17,7 @@
   <body>
     <header>
       <p class="brand">Box Box Lab</p>
-      <nav aria-label="Pages"><a href="index.html">Predictions</a><a href="pit.html">Pit stops</a><a href="scorecard.html">Scorecard</a><a href="models.html" aria-current="page">Models</a></nav>
+      <nav aria-label="Pages"><a href="index.html">Predictions</a><a href="championship.html">Championship</a><a href="pit.html">Pit stops</a><a href="scorecard.html">Scorecard</a><a href="models.html" aria-current="page">Models</a></nav>
       <h1>The models</h1>
       <p class="intro">What each one does, how often it has been right, and what else was tried.</p>
     </header>
@@ -39,6 +39,7 @@
             <tbody>
               <tr><th scope="row"><a href="#practice-form">Fastest in qualifying</a></th><td>Weighted sum</td><td>Better (<a href="scorecard.html">scorecard</a>)</td></tr>
               <tr><th scope="row"><a href="#grid-ratings">Race result</a></th><td>Logistic regression</td><td>Better for podium and points, not the winner</td></tr>
+              <tr><th scope="row"><a href="#season-sim">Champion</a></th><td>Season simulator</td><td>Better chances, but names the winner no more often</td></tr>
               <tr><th scope="row"><a href="#tyre-wear">Tyre wear</a></th><td>Circuit history</td><td>Not clearly better</td></tr>
               <tr><th scope="row"><a href="#strategy-search">Best lap to stop</a></th><td>Exact search</td><td>Cannot be checked directly</td></tr>
               <tr><th scope="row"><a href="#likely-stop">Team’s next stop</a></th><td>Logistic regression</td><td>Better during the race, not at the start</td></tr>
@@ -139,6 +140,43 @@
         <details class="maths">
           <summary>The maths</summary>
         <p>For each of the three questions, the inputs <em>x</em> (log of grid slot, grid slot, driver form, car form, car retirement rate) are scaled to the same size and combined:</p><div class="formula"><math display="block"><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>β</mi><mi>k</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>+</mo><mi>c</mi><mo>)</mo></mrow></mrow></math></div><div class="formula"><math display="block"><mrow><mi>σ</mi><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow></math></div>        <p><em>c</em> is one shift for the whole field, chosen so the chances add up to 1, 3 or 10. The weights <em>β</em> minimise the weighted log loss with a penalty on large values. A race <em>a</em> races ago has weight <em>ω</em>, so it counts half after 44 races:</p><div class="formula"><math display="block"><mrow><msub><mi>min</mi><mi>β</mi></msub><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>ω</mi><mi>i</mi></msub><mrow><mo>(</mo><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mi>ln</mi><msub><mi>P</mi><mi>i</mi></msub><mo>−</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mi>ln</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>k</mi></munder><msubsup><mi>β</mi><mi>k</mi><mn>2</mn></msubsup></mrow></math></div><div class="formula"><math display="block"><mrow><mi>ω</mi><mo>=</mo><msup><mn>0.5</mn><mrow><mi>a</mi><mo>/</mo><mn>44</mn></mrow></msup></mrow></math></div>        <p>Form is a recent-weighted average finishing score (1 for first, 0 for last), pulled towards an assumed value worth two races so newcomers are not judged on one result. The ranking model tried (Plackett-Luce) instead gives each driver a strength <em>s</em> and builds the finishing order one place at a time:</p><div class="formula"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><mtext>order</mtext><mo>)</mo></mrow><mo>=</mo><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><msup><mi>e</mi><msub><mi>s</mi><mi>k</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>n</mi></munderover><msup><mi>e</mi><msub><mi>s</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></math></div>
+        </details>
+      </section>
+
+      <section class="card" id="season-sim">
+        <h2>Who will be champion?</h2>
+        <p class="used">In use: a season simulator. On the Championship page.</p>
+        <h3>How it works</h3>
+        <p>It gives each driver a strength from how well they and their car have done lately. Then it plays out every race left in the season 10,000 times, with breakdowns, luck and teams getting a bit faster or slower along the way, and counts who ends up with the most points.</p>
+        <h3>Results</h3>
+        <p><strong>Against the simple guess, “everyone finishes where they stand now”.</strong> Settings were chosen on 2019–24, so only 2025 and 2026 are unseen, and two seasons are very few.</p>
+        <div data-scores="champ-drivers-title"></div>
+        <div data-scores="champ-drivers-places"></div>
+        <div data-scores="champ-teams-title"></div>
+        <div data-scores="champ-teams-places"></div>
+        <p>The title score measures how far the champion chances were from what happened: 0 is perfect, 2 is certain and wrong. Over 2022–26 the model is clearly better only for the teams’ top three. On 2025–26 it was worse than the simple guess for the teams’ title, which the leader always won.</p>
+        <p>Its chances are close to honest: over 2022–26, those given 20–50% for a title won it 34% of the time, and those given 50–80% won it 60% of the time.</p>
+        <div class="sides">
+          <div>
+            <h3>Strengths</h3>
+            <ul>
+              <li>Says how open a title is, not only who is ahead.</li>
+              <li>Follows the real rules for points, sprints and ties.</li>
+              <li>Teammates rise and fall together, because they share a car.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Weaknesses</h3>
+            <ul>
+              <li>Names the champion no more often than backing the points leader.</li>
+              <li>Cannot foresee upgrades, new rules or a change of driver.</li>
+              <li>Treats every track the same.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="maths">
+          <summary>The maths</summary>
+        <p>Driver <em>i</em> in car <em>c</em> has strength <em>s</em> from driver form <em>d</em> and car form <em>f</em>. In weekend <em>w</em> the car has also wandered by <em>u</em>, a sum of random steps:</p><div class="formula"><math display="block"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><msub><mi>f</mi><mi>c</mi></msub></mrow></math></div><div class="formula"><math display="block"><mrow><msub><mi>u</mi><mrow><mi>c</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>=</mo><msub><mi>u</mi><mrow><mi>c</mi><mo>,</mo><mi>w</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>N</mi><mrow><mo>(</mo><mn>0</mn><mo>,</mo><msup><mn>0.2</mn><mn>2</mn></msup><mo>)</mo></mrow></mrow></math></div>        <p>Each finishing order is drawn by sorting strength plus Gumbel noise <em>g</em>. That is the same as picking the winner with chances proportional to <em>e</em> to the power of the strength, then 2nd from those left, and so on (Plackett-Luce):</p><div class="formula"><math display="block"><mrow><msub><mi>score</mi><mi>i</mi></msub><mo>=</mo><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>c</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>+</mo><msub><mi>g</mi><mi>i</mi></msub></mrow></math></div>        <p>The two weights <em>β</em> are the ones that make the finishing orders of earlier races most likely.</p>
         </details>
       </section>
 

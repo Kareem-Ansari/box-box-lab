@@ -711,5 +711,161 @@
         "part": 1
       }
     ]
+  },
+  "champ-drivers-title": {
+    "doc": "docs/championship.md",
+    "caption": "Drivers: title score (lower is better)",
+    "columns": [
+      {
+        "label": "2019–24",
+        "header": "Drivers, 2019-24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "header": "Drivers, 2025-26",
+        "cell": 1
+      }
+    ],
+    "rows": [
+      {
+        "name": "Season simulator",
+        "use": true,
+        "values": [
+          "0.181",
+          "0.529"
+        ],
+        "key": [
+          "Simulator"
+        ]
+      },
+      {
+        "name": "Current points order",
+        "values": [
+          "0.279",
+          "0.756"
+        ],
+        "key": [
+          "Current points order"
+        ]
+      }
+    ]
+  },
+  "champ-drivers-places": {
+    "doc": "docs/championship.md",
+    "caption": "Drivers: places off (lower is better)",
+    "columns": [
+      {
+        "label": "2019–24",
+        "header": "Drivers, 2019-24",
+        "cell": 3
+      },
+      {
+        "label": "2025–26",
+        "header": "Drivers, 2025-26",
+        "cell": 3
+      }
+    ],
+    "rows": [
+      {
+        "name": "Season simulator",
+        "use": true,
+        "values": [
+          "1.26",
+          "1.25"
+        ],
+        "key": [
+          "Simulator"
+        ]
+      },
+      {
+        "name": "Current points order",
+        "values": [
+          "1.36",
+          "1.34"
+        ],
+        "key": [
+          "Current points order"
+        ]
+      }
+    ]
+  },
+  "champ-teams-title": {
+    "doc": "docs/championship.md",
+    "caption": "Teams: title score (lower is better)",
+    "columns": [
+      {
+        "label": "2019–24",
+        "header": "Teams, 2019-24",
+        "cell": 1
+      },
+      {
+        "label": "2025–26",
+        "header": "Teams, 2025-26",
+        "cell": 1
+      }
+    ],
+    "rows": [
+      {
+        "name": "Season simulator",
+        "use": true,
+        "values": [
+          "0.263",
+          "0.075"
+        ],
+        "key": [
+          "Simulator"
+        ]
+      },
+      {
+        "name": "Current points order",
+        "values": [
+          "0.443",
+          "0.000"
+        ],
+        "key": [
+          "Current points order"
+        ]
+      }
+    ]
+  },
+  "champ-teams-places": {
+    "doc": "docs/championship.md",
+    "caption": "Teams: places off (lower is better)",
+    "columns": [
+      {
+        "label": "2019–24",
+        "header": "Teams, 2019-24",
+        "cell": 3
+      },
+      {
+        "label": "2025–26",
+        "header": "Teams, 2025-26",
+        "cell": 3
+      }
+    ],
+    "rows": [
+      {
+        "name": "Season simulator",
+        "use": true,
+        "values": [
+          "0.60",
+          "0.63"
+        ],
+        "key": [
+          "Simulator"
+        ]
+      },
+      {
+        "name": "Current points order",
+        "values": [
+          "0.63",
+          "0.50"
+        ],
+        "key": [
+          "Current points order"
+        ]
+      }
+    ]
   }
 }

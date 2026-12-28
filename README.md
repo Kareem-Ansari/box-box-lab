@@ -13,7 +13,7 @@ championships, on a free static site. Work in progress.
 | Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
 | Web pages: predictions, pit stops, scorecard, models | First version, see [docs/web.md](docs/web.md) |
 | Automatic updates each race weekend | Built, see [docs/web.md](docs/web.md) |
-| Championships | Not built yet |
+| Drivers' and teams' championship odds | First version, see [docs/championship.md](docs/championship.md) |
 | Ask a question about a prediction | Built, not switched on, see [docs/assistant.md](docs/assistant.md) |
 
 ## Run
@@ -47,6 +47,8 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
     python -m boxbox recommend-backtest  # check the simulator (--advice is much slower)
     python -m boxbox race-backtest       # score the odds model, write results/race/
     python -m boxbox race-predict --year 2026 --round 23
+    python -m boxbox championship --year 2021 --round 21    # title odds at that moment
+    python -m boxbox championship-backtest                  # score every past round
 
 ## Check
 
@@ -56,7 +58,7 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
 ## Layout
 
     boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, circuits.py,
-                strategy.py, stops.py, pit_backtest.py, race.py, pace.py, overtaking.py,
+                strategy.py, stops.py, pit_backtest.py, race.py, championship.py, pace.py, overtaking.py,
                 racesim.py, recommend*.py, quali*.py, web*.py, __main__.py
     site/       the web pages: plain HTML, CSS and JavaScript, no packages or build step
     tests/      checks for the downloads, cleaning and models
