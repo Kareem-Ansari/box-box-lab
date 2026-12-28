@@ -75,3 +75,9 @@ The numbers written as text in `models.html` (pit window scores) are copied from
   substantial parts may not be reproduced or used commercially.
 - The site publishes no lap times, only fitted numbers and predictions, and is not
   commercial. That lowers the risk but is not permission. This is not legal advice.
+- The exported files hold predictions, fitted numbers, averages and results. No lap or sector
+  times (checked December 2026).
+- They do hold the qualifying and finishing position of every driver at every weekend shown,
+  which is the part closest to what the guidelines restrict.
+- Every page footer carries the guidelines' two-sentence disclaimer. Not followed: the
+  guidelines' styling of the marks (capitals or a trade mark sign) in event names.

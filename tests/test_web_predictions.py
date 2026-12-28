@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -28,6 +29,17 @@ def published(results, practice):
     rows = quali.table(results, practice)
     predictions = quali_backtest.walk_forward(rows, practice)
     return web_predictions.quali_weekends(predictions, rows)
+
+
+class Footer(unittest.TestCase):
+    def test_every_page_carries_both_sentences_of_the_disclaimer(self):
+        pages = sorted((Path(__file__).parents[1] / "site").glob("*.html"))
+        self.assertTrue(pages)
+        for page in pages:
+            text = " ".join(page.read_text(encoding="utf-8").split())
+            with self.subTest(page=page.name):
+                self.assertIn("is not associated in any way with the Formula 1 companies.", text)
+                self.assertIn("are trade marks of Formula One Licensing B.V.", text)
 
 
 class Qualifying(unittest.TestCase):
