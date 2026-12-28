@@ -20,6 +20,7 @@ RACE_RESULTS = "f1db-races-race-results.csv"
 MAX_BYTES = 50_000_000  # the release is under 5 MB
 MAX_UNPACKED_BYTES = 200_000_000
 NOT_A_START = ["DNS", "DNQ", "DNPQ", "EX"]
+SPRINT_QUALI_FIRST_FROM = 2024  # before this it did not come before qualifying
 
 
 def fetch(url=URL):
@@ -78,6 +79,63 @@ LAP_DATA_NAMES = {
     "Mexican Grand Prix": "Mexico City Grand Prix",
     "Barcelona-Catalunya Grand Prix": "Barcelona Grand Prix",
 }
+MEXICO_CITY_FROM = 2020  # the lap data calls earlier races the Mexican Grand Prix
+QUALI_TIMES = ["q1Millis", "q2Millis", "q3Millis", "timeMillis"]
+
+
+def race_names(path=ARCHIVE):
+    """Season, round and the race's name as the lap data spells it."""
+    races = read_table("f1db-races.csv", path)[["year", "round", "grandPrixId"]]
+    names = read_table("f1db-grands-prix.csv", path)[["id", "fullName"]]
+    races = races.merge(names, left_on="grandPrixId", right_on="id")
+    renamed = races["fullName"].replace(LAP_DATA_NAMES)
+    old_mexico = (races["year"] < MEXICO_CITY_FROM) & (races["fullName"] == "Mexican Grand Prix")
+    return races[["year", "round"]].assign(race=renamed.mask(old_mexico, races["fullName"]))
+
+
+def best_laps(name, path=ARCHIVE):
+    """A qualifying table with each driver's best lap and its share above the fastest."""
+    table = read_table(name, path)
+    times = [column for column in QUALI_TIMES if column in table]
+    table = table.assign(best=table[times].min(axis=1))
+    fastest = table.groupby(["year", "round"])["best"].transform("min")
+    return table.assign(gap=table["best"] / fastest - 1)
+
+
+def qualifying(first_year, path=ARCHIVE):
+    """One row per driver in each qualifying session from `first_year` on.
+
+    `gap` is the best lap as a share above pole (NaN if no time was set) and `position`
+    the classified place. `sprint` marks sprint weekends. `sprint_gap` is the same gap
+    in sprint qualifying, given only from 2024, when that session moved to before
+    qualifying.
+    """
+    keys = ["year", "round", "driverId"]
+    table = best_laps("f1db-races-qualifying-results.csv", path)
+    table = table[table["year"] >= first_year].drop_duplicates(keys)
+    sprint_quali = best_laps("f1db-races-sprint-qualifying-results.csv", path)
+    sprint_quali = sprint_quali[sprint_quali["year"] >= SPRINT_QUALI_FIRST_FROM]
+    sprint_quali = sprint_quali.drop_duplicates(keys)[[*keys, "gap"]]
+    sprints = read_table("f1db-races-sprint-race-results.csv", path)[["year", "round"]]
+    codes = read_table("f1db-drivers.csv", path)[["id", "abbreviation"]]
+
+    table = table.merge(sprint_quali.rename(columns={"gap": "sprint_gap"}), on=keys, how="left")
+    table = table.merge(sprints.drop_duplicates().assign(sprint=True), how="left")
+    table = table.merge(race_names(path), on=["year", "round"])
+    table = table.merge(codes, left_on="driverId", right_on="id")
+    return pd.DataFrame(
+        {
+            "season": table["year"],
+            "round": table["round"],
+            "race": table["race"],
+            "drv": table["abbreviation"],
+            "team": table["constructorId"],
+            "gap": table["gap"],
+            "position": table["positionDisplayOrder"],
+            "sprint": table["sprint"].notna(),
+            "sprint_gap": table["sprint_gap"],
+        }
+    ).sort_values(["season", "round", "position"], ignore_index=True)
 
 
 def weekends(first_year, path=ARCHIVE):
@@ -88,15 +146,12 @@ def weekends(first_year, path=ARCHIVE):
     NaN means a pit lane start. `finish` is NaN for a car that was not classified.
     """
     keys = ["year", "round", "driverId"]
-    races = read_table("f1db-races.csv", path)[["year", "round", "grandPrixId"]]
-    names = read_table("f1db-grands-prix.csv", path)[["id", "fullName"]]
-    races = races.merge(names, left_on="grandPrixId", right_on="id")
     codes = read_table("f1db-drivers.csv", path)[["id", "abbreviation"]]
 
     grid = read_table("f1db-races-starting-grid-positions.csv", path)
     grid = grid[grid["year"] >= first_year]
     quali = read_table("f1db-races-qualifying-results.csv", path)
-    times = [c for c in ("q1Millis", "q2Millis", "q3Millis", "timeMillis") if c in quali]
+    times = [c for c in QUALI_TIMES if c in quali]
     quali = quali.assign(best=quali[times].min(axis=1))[[*keys, "best"]]
     finish = read_table(RACE_RESULTS, path)[[*keys, "positionNumber", "positionText"]]
 
@@ -104,7 +159,7 @@ def weekends(first_year, path=ARCHIVE):
     table = table.rename(columns={"positionNumber": "grid"})
     table = table.merge(quali.drop_duplicates(keys), on=keys, how="left")
     table = table.merge(finish.drop_duplicates(keys), on=keys, how="left")
-    table = table.merge(races[["year", "round", "fullName"]], on=["year", "round"])
+    table = table.merge(race_names(path), on=["year", "round"])
     table = table.merge(codes, left_on="driverId", right_on="id")
     table = table[~table["positionText"].isin(NOT_A_START)]
     fastest = table.groupby(["year", "round"])["best"].transform("min")
@@ -112,7 +167,7 @@ def weekends(first_year, path=ARCHIVE):
         {
             "season": table["year"],
             "round": table["round"],
-            "race": table["fullName"].replace(LAP_DATA_NAMES),
+            "race": table["race"],
             "drv": table["abbreviation"],
             "team": table["constructorId"],
             "grid": table["grid"],

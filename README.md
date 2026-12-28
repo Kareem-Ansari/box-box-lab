@@ -10,8 +10,9 @@ championships, on a free static site. Work in progress.
 | Race win, podium and points odds | First version |
 | Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
 | Strategy advice per driver after qualifying | First version, see [docs/strategy.md](docs/strategy.md) |
+| Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
 | Web page for the pit window | First version, on your computer only, see [docs/web.md](docs/web.md) |
-| Qualifying, championships | Not built yet |
+| Championships | Not built yet |
 
 ## Run
 
@@ -35,6 +36,8 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
     python -m http.server -d site --bind 127.0.0.1 8000   # then open http://127.0.0.1:8000
 
     python -m boxbox download-results    # race results to data/
+    python -m boxbox quali --race "Monaco Grand Prix"    # predicted qualifying (needs practice)
+    python -m boxbox quali-backtest      # score the qualifying model
     python -m boxbox recommend --race "Bahrain Grand Prix" --year 2025   # each driver's plan
     python -m boxbox recommend-backtest  # check the simulator (--advice is much slower)
     python -m boxbox race-backtest       # score the odds model, write results/race/
@@ -49,7 +52,7 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
 
     boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, circuits.py,
                 strategy.py, stops.py, pit_backtest.py, race.py, pace.py, overtaking.py,
-                racesim.py, recommend*.py, web.py, __main__.py
+                racesim.py, recommend*.py, quali*.py, web.py, __main__.py
     site/       the web page: plain HTML, CSS and JavaScript, no packages or build step
     tests/      checks for the downloads, cleaning and models
     docs/       how each model works and how well it does
