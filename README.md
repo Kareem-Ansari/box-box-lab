@@ -21,6 +21,8 @@ Needs Python 3.15 and git.
     python -m boxbox clean               # remove misleading laps
     python -m boxbox tyre                # fuel and wear estimates to results/tyre/
     python -m boxbox tyre-backtest       # score on unseen races (--traffic compares rules)
+    python -m boxbox download-practice   # practice laps to data/
+    python -m boxbox tyre-backtest --practice   # also try practice long runs
 
     python -m boxbox download-results    # race results to data/
     python -m boxbox race-backtest       # score the odds model, write results/race/

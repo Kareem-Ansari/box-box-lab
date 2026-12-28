@@ -2,6 +2,7 @@
 
     python -m boxbox tyre-backtest             # results/tyre/backtest.csv and a summary
     python -m boxbox tyre-backtest --traffic   # also compare traffic rules (slower)
+    python -m boxbox tyre-backtest --practice  # also try practice long runs
 
 For every stint of at least MIN_STINT clean laps, predict how lap time moves around
 the stint's own average. Driver and car pace therefore do not enter the score.
@@ -11,6 +12,7 @@ A season is predicted from earlier seasons only.
 import numpy as np
 import pandas as pd
 
+from boxbox import practice
 from boxbox.clean import RACE, add_context
 from boxbox.tyre import OUT, circuit, estimate, fit_fuel, fit_wear, prepare
 
@@ -18,6 +20,7 @@ TEST_SEASONS = range(2020, 2027)
 TUNING_SEASONS = range(2020, 2025)  # the model's settings were chosen on these
 MIN_STINT = 5
 FLAT, PLAN, NEW = "flat stint", "same race last year", "circuit history"
+PRACTICE = "history + practice"
 
 
 def last_year_net(wear, season, race, compound, fuel):
@@ -30,8 +33,11 @@ def last_year_net(wear, season, race, compound, fuel):
     return float(np.average(chosen["wear"], weights=chosen["laps"])) + fuel[season - 1]
 
 
-def score(train, test):
-    """One row per test race and model: total absolute error and number of laps."""
+def score(train, test, runs=None):
+    """One row per test race and model: total absolute error and number of laps.
+
+    Pass practice long runs to score the blend with practice as well.
+    """
     fuel = fit_fuel(train)
     wear = fit_wear(train, fuel)
     rows = []
@@ -52,6 +58,9 @@ def score(train, test):
             PLAN: laps["compound"].map(plan).astype(float),
             NEW: laps["compound"].map(new).astype(float),
         }
+        if runs is not None:
+            mixed = {c: practice.blend(new[c], runs, wear, season, race, c) for c in usable}
+            slopes[PRACTICE] = laps["compound"].map(mixed).astype(float)
         for model, slope in slopes.items():
             error = (actual - slope * age).abs()
             rows.append((season, race, model, error.sum(), len(error)))
@@ -70,12 +79,15 @@ def summarise(scores, title):
     pick = np.random.default_rng(0).integers(0, len(laps), (5000, len(laps)))
     print(f"\n{title}: {len(laps)} races, {int(laps.sum())} laps")
     print(mean_error(scores).round(4).to_string())
-    for other in [FLAT, PLAN]:
-        diff = (errors[NEW] - errors[other]).to_numpy()
+    pairs = [(NEW, FLAT), (NEW, PLAN)]
+    if PRACTICE in errors:
+        pairs.append((PRACTICE, NEW))
+    for model, other in pairs:
+        diff = (errors[model] - errors[other]).to_numpy()
         boot = diff[pick].sum(1) / laps[pick].sum(1)
         low, high = np.percentile(boot, [2.5, 97.5])
         print(
-            f"  {NEW} minus {other}: {diff.sum() / laps.sum():+.4f} "
+            f"  {model} minus {other}: {diff.sum() / laps.sum():+.4f} "
             f"(95% {low:+.4f} to {high:+.4f}), better in {(diff < 0).sum()} races"
         )
 
@@ -93,12 +105,15 @@ def compare_traffic_rules(laps):
     print("\nTraffic rules:\n" + table.to_string(index=False))
 
 
-def backtest(traffic=False):
-    """Score the model season by season; optionally compare traffic rules too."""
+def backtest(traffic=False, with_practice=False):
+    """Score the model season by season; optionally compare traffic rules and practice."""
     OUT.mkdir(parents=True, exist_ok=True)
     laps = add_context(pd.read_parquet("data/laps.parquet"))
     data = prepare(laps)
-    scores = score(data, data)
+    runs = None
+    if with_practice:
+        runs = practice.long_runs(pd.read_parquet("data/practice.parquet"))
+    scores = score(data, data, runs)
     scores.to_csv(OUT / "backtest.csv", index=False)
     tuned = scores["season"].isin(TUNING_SEASONS)
     summarise(scores[tuned], "Used to choose settings, 2020 to 2024")

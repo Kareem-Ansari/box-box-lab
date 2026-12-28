@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from boxbox import clean, laps, tyre
+from boxbox import clean, compounds, laps, practice, tyre
 
 
 class DownloadChecks(unittest.TestCase):
@@ -27,6 +27,10 @@ class DownloadChecks(unittest.TestCase):
         self.assertEqual(list(table.columns), laps.COLUMNS)
         self.assertTrue(table["pin"].isna().all())
         self.assertEqual(table["time"][0], 90.5)
+
+    def test_tidy_allows_absent_mini_sectors(self):
+        row = {col: ["None"] for col in laps.COLUMNS if col not in laps.OPTIONAL}
+        self.assertTrue(laps.tidy(pd.DataFrame(row))["ms1"].isna().all())
 
     def test_tidy_rejects_missing_columns(self):
         with self.assertRaises(ValueError):
@@ -86,6 +90,47 @@ class Model(unittest.TestCase):
         )
         self.assertAlmostEqual(tyre.estimate(wear, 2025, "A", "SOFT"), 0.02)
         self.assertIsNone(tyre.estimate(wear, 2024, "A", "SOFT"))
+
+
+class Practice(unittest.TestCase):
+    def test_2018_names_become_soft_medium_hard_for_that_weekend(self):
+        table = pd.DataFrame(
+            {
+                "season": [2018, 2018, 2019],
+                "race": ["Monaco Grand Prix", "British Grand Prix", "Monaco Grand Prix"],
+                "compound": ["HYPERSOFT", "SOFT", "SOFT"],
+            }
+        )
+        self.assertEqual(compounds.modern_names(table)["compound"].tolist(), ["SOFT"] * 3)
+
+    def test_long_run_slope_ignores_the_cool_down_lap(self):
+        times = [90.0 + 0.1 * age for age in range(1, 8)]
+        times[3] = 120.0
+        table = pd.DataFrame(
+            {
+                "season": 2024,
+                "race": "A",
+                "session": "Practice 2",
+                "drv": "AAA",
+                "stint": 1,
+                "compound": "SOFT",
+                "status": "1",
+                "pin": np.nan,
+                "pout": np.nan,
+                "life": range(1, 8),
+                "time": times,
+            }
+        )
+        runs = practice.long_runs(table)
+        self.assertEqual(runs["laps"].tolist(), [6])
+        self.assertAlmostEqual(runs["slope"].iloc[0], 0.1)
+
+    def test_blend_without_earlier_seasons_keeps_the_history_estimate(self):
+        runs = pd.DataFrame(
+            {"season": [2024], "race": ["A"], "compound": ["SOFT"], "laps": [50], "slope": [0.2]}
+        )
+        wear = pd.DataFrame({"season": [2024], "compound": ["SOFT"], "laps": [50], "net": [0.0]})
+        self.assertEqual(practice.blend(0.05, runs, wear, 2024, "A", "SOFT"), 0.05)
 
 
 if __name__ == "__main__":
