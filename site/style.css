@@ -642,3 +642,13 @@ h3 {
   font-size: 0.8rem;
   color: var(--quiet);
 }
+
+@media (max-width: 30rem) {
+  .scores {
+    font-size: 0.85rem;
+  }
+
+  .scores td {
+    width: 4.25rem;
+  }
+}

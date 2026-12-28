@@ -37,7 +37,7 @@
               <tr><th scope="col">Question</th><th scope="col">Model used</th><th scope="col">Against a simple guess</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row"><a href="#practice-form">Fastest in qualifying</a></th><td>Weighted sum</td><td>Better</td></tr>
+              <tr><th scope="row"><a href="#practice-form">Fastest in qualifying</a></th><td>Weighted sum</td><td>Better, though not tested for luck</td></tr>
               <tr><th scope="row"><a href="#grid-ratings">Race result</a></th><td>Logistic regression</td><td>Better for podium and points, not the winner</td></tr>
               <tr><th scope="row"><a href="#tyre-wear">Tyre wear</a></th><td>Circuit history</td><td>Not clearly better</td></tr>
               <tr><th scope="row"><a href="#strategy-search">Best lap to stop</a></th><td>Exact search</td><td>Cannot be checked directly</td></tr>
@@ -125,7 +125,7 @@
             <ul>
               <li>Starting position does most of the work.</li>
               <li>Ignores weather, tyres, pit stops, safety cars and the track.</li>
-              <li>In the 10–20% band drivers did worse than it said.</li>
+              <li>Drivers it gave a 10–20% chance of winning, or of a podium, managed it less often than that.</li>
             </ul>
           </div>
         </div>
@@ -177,7 +177,7 @@
           <div>
             <h3>Strengths</h3>
             <ul>
-              <li>Exact: no random simulation, so the same question gets the same answer.</li>
+              <li>Weighs every plan, not a random sample, so the same question gets the same answer.</li>
               <li>Says how unsure it is instead of naming one lap with false confidence.</li>
               <li>Runs in your browser.</li>
             </ul>

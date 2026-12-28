@@ -34,7 +34,8 @@ async function showRecord() {
     element("dd", {}, weight.toFixed(2)),
   ]);
   fill("quali-weights", element("dl", {}, ...weights));
-  fill("quali-record", ...qualiTables(data.record.quali));
+  // The third table (places off) is left out: the chart above it already shows it.
+  fill("quali-record", ...qualiTables(data.record.quali).slice(0, 2));
   fill("race-record", ...raceTables(data.record.race));
   fill("race-scores", raceScoreTable(data.record.raceScores));
 }
