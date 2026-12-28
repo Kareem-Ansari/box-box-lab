@@ -40,6 +40,7 @@ class Footer(unittest.TestCase):
             with self.subTest(page=page.name):
                 self.assertIn("is not associated in any way with the Formula 1 companies.", text)
                 self.assertIn("are trade marks of Formula One Licensing B.V.", text)
+                self.assertIn('href="terms.html"', text)
 
 
 class Qualifying(unittest.TestCase):
