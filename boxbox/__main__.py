@@ -15,6 +15,7 @@ def build_parser():
         return command
 
     add("download-laps", "download lap data, 2018 to 2026", lambda args: laps.download())
+    add("download-practice", "download practice laps", lambda args: laps.download_practice())
     add("download-results", "download race results", lambda args: results.download())
 
     command = add("clean", "remove misleading laps", lambda args: clean.clean_file(args.gap))
@@ -25,9 +26,13 @@ def build_parser():
     command = add(
         "tyre-backtest",
         "score the tyre model on unseen races",
-        lambda args: tyre_backtest.backtest(args.traffic),
+        lambda args: tyre_backtest.backtest(args.traffic, args.practice),
     )
     command.add_argument("--traffic", action="store_true", help="also compare traffic rules")
+
+    command.add_argument(
+        "--practice", action="store_true", help="also score a blend with practice long runs"
+    )
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 

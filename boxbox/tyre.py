@@ -17,13 +17,13 @@ import numpy as np
 import pandas as pd
 
 from boxbox.clean import DRY, RACE, add_context, clean
+from boxbox.compounds import modern_names
 
 OUT = Path("results/tyre")
 MIN_LAPS = 30  # fewest laps to trust one race's slope for a compound
 SLOW = 1.07  # drop laps over 107% of the race median (spins, damage)
 YEARS = 3  # seasons of circuit history to use
 PRIOR_LAPS = 200  # strength of the pull towards the all-circuit average
-FIRST_SEASON = 2019  # 2018 used different compound names
 
 SAME_CIRCUIT = {
     "Mexican Grand Prix": "Mexico City Grand Prix",
@@ -45,7 +45,7 @@ def circuit(season, race):
 
 def prepare(laps, gap=1.5):
     """Clean, dry-race, dry-tyre laps. Takes the output of add_context."""
-    d = clean(laps, gap)
+    d = modern_names(clean(laps, gap))
     d = d[~d["wet_race"] & d["compound"].isin(DRY) & d["life"].notna()]
     d = d[d["time"] <= SLOW * d.groupby(RACE)["time"].transform("median")]
     return d.astype({"compound": str})
@@ -101,9 +101,10 @@ def estimate(wear, season, track, compound):
 
     Returns None if the compound was not raced in that window.
     """
-    first = max(FIRST_SEASON, season - YEARS)
     past = wear[
-        (wear["season"] >= first) & (wear["season"] < season) & (wear["compound"] == compound)
+        (wear["season"] >= season - YEARS)
+        & (wear["season"] < season)
+        & (wear["compound"] == compound)
     ]
     if past.empty:
         return None

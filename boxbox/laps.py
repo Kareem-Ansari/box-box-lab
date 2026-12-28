@@ -1,10 +1,11 @@
-"""Download every race's lap data, 2018 to 2026, and save it as Parquet.
+"""Download every weekend's lap data, 2018 to 2026, and save it as Parquet.
 
-    python -m boxbox download-laps
+    python -m boxbox download-laps       # races
+    python -m boxbox download-practice   # practice sessions
 
 Source: the public TracingInsights/<year> repositories on GitHub. The files are
 third-party input, so names and columns are checked before anything is used.
-Safe to run again: races already saved are skipped.
+Safe to run again: weekends already saved are skipped.
 """
 
 import json
@@ -23,9 +24,8 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 SEASONS = range(2018, 2027)
-OUT = Path("data/races")  # one file per race
-ALL = Path("data/laps.parquet")  # every race in one file
-SOURCES = Path("data/sources.json")  # which version of each repository was read
+DATA = Path("data")
+PRACTICE = ["Practice 1", "Practice 2", "Practice 3"]  # sprint weekends have only some
 
 RACE_NAME = re.compile(r"[\w '\-]{1,60} Grand Prix")
 DRIVER_CODE = re.compile(r"[A-Z0-9]{2,4}")
@@ -39,6 +39,7 @@ NUMBER = ["time", "lap", "stint", "s1", "s2", "s3", "life", "pos", "sesT", "pout
           "wTT", "wWD", "wWS"]
 # fmt: on
 COLUMNS = TEXT + YESNO + NUMBER
+OPTIONAL = ["ms1", "ms2", "ms3"]  # mini-sector flags; some 2024 practice files have none
 
 
 def make_session():
@@ -107,26 +108,29 @@ def driver_codes(listing):
 
 def tidy(table):
     """Keep the known columns, blank out "None", and fix each column's type."""
-    absent = sorted(set(COLUMNS) - set(table.columns))
+    absent = sorted(set(COLUMNS) - set(OPTIONAL) - set(table.columns))
     if absent:
         raise ValueError(f"columns missing: {absent}")
-    table = table[COLUMNS]
+    table = table.reindex(columns=COLUMNS)
     table = table.mask(table == "None")
     types = {**dict.fromkeys(TEXT, "string"), **dict.fromkeys(YESNO, "boolean")}
     numbers = {col: pd.to_numeric(table[col]).astype("float64") for col in NUMBER}
     return table.astype(types).assign(**numbers)
 
 
-def load_race(session, year, commit, race):
-    """Download one race. Returns (table, drivers that have no lap file)."""
-    listing = get_json(session, year, commit, f"{race}/Race/drivers.json")
+def load_session(session, year, commit, race, name):
+    """Download one session. Returns (table, drivers that have no lap file).
+
+    The table is None if the session was not held or has no laps.
+    """
+    listing = get_json(session, year, commit, f"{race}/{name}/drivers.json")
     if listing is None:
         return None, []
     drivers = driver_codes(listing)
     with ThreadPoolExecutor(8) as pool:
         files = list(
             pool.map(
-                lambda code: get_json(session, year, commit, f"{race}/Race/{code}/laptimes.json"),
+                lambda code: get_json(session, year, commit, f"{race}/{name}/{code}/laptimes.json"),
                 drivers,
             )
         )
@@ -137,6 +141,7 @@ def load_race(session, year, commit, race):
     table = tidy(pd.concat(tables, ignore_index=True))
     table.insert(0, "season", year)
     table.insert(1, "race", race)
+    table.insert(2, "session", name)
     return table, missing
 
 
@@ -147,27 +152,30 @@ def save(table, path):
     temporary.replace(path)
 
 
-def download():
-    """Download every race not yet saved, then combine them into one file."""
-    OUT.mkdir(parents=True, exist_ok=True)
+def download_sessions(names, folder, combined, sources_file):
+    """Download the named sessions of every weekend not yet saved, then combine them."""
+    folder.mkdir(parents=True, exist_ok=True)
     session = make_session()
     sources, problems = {}, []
     for year in SEASONS:
         commit, races = season_index(year)
         sources[year] = commit
-        print(f"\n{year}: {len(races)} races")
+        print(f"\n{year}: {len(races)} weekends")
         for race in races:
-            path = OUT / f"{year} {race}.parquet"
+            path = folder / f"{year} {race}.parquet"
             if path.exists():
                 print(f"  {race}: already saved")
                 continue
             try:
-                table, missing = load_race(session, year, commit, race)
-                if table is None:
-                    problems.append(f"{year} {race}: no race data")
+                loaded = [load_session(session, year, commit, race, name) for name in names]
+                tables = [table for table, _ in loaded if table is not None]
+                if not tables:
+                    problems.append(f"{year} {race}: no data")
                     print(f"  {race}: NO DATA")
                     continue
+                table = pd.concat(tables, ignore_index=True)
                 save(table, path)
+                missing = sorted({code for _, codes in loaded for code in codes})
                 if missing:
                     path.with_suffix(".missing").write_text(", ".join(missing), encoding="utf-8")
                 print(f"  {race}: {len(table)} laps")
@@ -175,18 +183,30 @@ def download():
                 problems.append(f"{year} {race}: {type(error).__name__}: {error}")
                 print(f"  {race}: FAILED")
 
-    saved = sorted(OUT.glob("*.parquet"))
+    saved = sorted(folder.glob("*.parquet"))
     if not saved:
         sys.exit("Nothing was saved.")
     laps = pd.concat([pd.read_parquet(path) for path in saved], ignore_index=True)
-    save(laps, ALL)
-    SOURCES.write_text(json.dumps(sources, indent=2), encoding="utf-8")
+    save(laps, combined)
+    sources_file.write_text(json.dumps(sources, indent=2), encoding="utf-8")
 
     print("\n===== SUMMARY =====")
-    print(laps.groupby("season").agg(races=("race", "nunique"), laps=("lap", "size")))
-    print(f"Total: {len(laps)} laps, {len(laps.columns)} columns, saved to {ALL}")
-    for note in sorted(OUT.glob("*.missing")):
+    print(laps.groupby("season").agg(weekends=("race", "nunique"), laps=("lap", "size")))
+    print(f"Total: {len(laps)} laps, {len(laps.columns)} columns, saved to {combined}")
+    for note in sorted(folder.glob("*.missing")):
         print(f"No laps for some drivers in {note.stem}: {note.read_text(encoding='utf-8')}")
     print(f"Problems: {len(problems)}")
     for problem in problems:
         print("  " + problem)
+
+
+def download():
+    """Download the race laps."""
+    download_sessions(["Race"], DATA / "races", DATA / "laps.parquet", DATA / "sources.json")
+
+
+def download_practice():
+    """Download the practice laps."""
+    download_sessions(
+        PRACTICE, DATA / "practice", DATA / "practice.parquet", DATA / "practice_sources.json"
+    )
