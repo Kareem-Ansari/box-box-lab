@@ -67,7 +67,7 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
     site/       the web pages: plain HTML, CSS and JavaScript, no packages or build step
     tests/      checks for the downloads, cleaning and models
     docs/       how each model works and how well it does
-    demo/       makes the share preview picture
+    demo/       makes the share preview picture and records the walkthrough video
 
 To change a package version, edit `requirements.in` or `requirements-dev.in`, then rebuild the
 locked file with `uv pip compile --universal --generate-hashes --python-version 3.15`.
