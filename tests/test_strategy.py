@@ -76,6 +76,24 @@ class Advice(unittest.TestCase):
         self.assertGreater(steady.score("podium"), gamble.score("podium"))
         self.assertGreater(steady.score("finish"), gamble.score("finish"))
 
+    def test_lists_only_real_and_close_alternatives(self):
+        def made(compounds, stops, finish):
+            plan = recommend.Plan(compounds, stops)
+            return recommend.Outcome(plan, win=0.0, podium=0.0, points=0.0, finish=finish)
+
+        best = made((1, 2), (25,), 5.0)
+        same_again = made((1, 2), (27,), 5.01)
+        close = made((2, 1), (28,), 5.1)
+        two_stop = made((1, 2, 2), (15, 36), 6.0)
+        found, other = recommend.alternatives([best, same_again, close, two_stop], "finish")
+        self.assertEqual(found, [close])
+        self.assertIs(other, two_stop)
+
+    def test_shortlist_keeps_each_number_of_stops(self):
+        one = [recommend.outcome(recommend.Plan((1, 2), (n,)), np.array([1])) for n in range(8)]
+        two = recommend.outcome(recommend.Plan((1, 2, 2), (15, 36)), np.array([5]))
+        self.assertIn(two, recommend.shortlist([*one, two]))
+
     def test_every_candidate_is_legal(self):
         setup = make_setup()
         for plan, _ in recommend.candidates(setup):
