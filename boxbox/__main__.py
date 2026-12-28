@@ -2,7 +2,70 @@
 
 import argparse
 
-from boxbox import clean, laps, race, results, tyre, tyre_backtest
+import pandas as pd
+
+from boxbox import (
+    circuits,
+    clean,
+    laps,
+    pit_backtest,
+    race,
+    results,
+    stops,
+    strategy,
+    tyre,
+    tyre_backtest,
+)
+
+
+def load_car(args):
+    """Past laps, the circuit and the car a pit command asks about."""
+    history = circuits.History(clean.add_context(pd.read_parquet("data/laps.parquet")))
+    year = args.year or int(history.stints["season"].max()) + 1
+    track = tyre.circuit(year, args.race)
+    known = sorted(history.periods["circuit"].unique())
+    if track not in known:
+        if args.laps is None:
+            raise ValueError(f"unknown race {args.race!r}. Known: {', '.join(known)}")
+        print(f"No history for {args.race!r}: using all-circuit averages.")
+    state = strategy.State(
+        args.compound, args.lap, args.age, tuple(args.used), args.stops, args.track
+    )
+    return history, year, track, state
+
+
+def pit_window(args):
+    history, year, track, state = load_car(args)
+    before = state.lap == 1 and state.age == 1 and not state.used
+    if state.compound is None and not before:
+        raise ValueError("during a race, give the tyre the car is on with --compound")
+    strategy.describe(history, year, track, args.laps, state)
+
+
+def likely_stop(args):
+    history, year, track, state = load_car(args)
+    stops.describe(history, year, track, args.laps, state, args.gap_ahead, args.gap_behind)
+
+
+def add_car_options(command, need_compound):
+    command.add_argument("--race", required=True, help='for example "Bahrain Grand Prix"')
+    command.add_argument("--year", type=int, help="default: the season after the data")
+    command.add_argument("--laps", type=int, help="race distance; default: as last time")
+    command.add_argument("--lap", type=int, default=1, help="lap the car is on now")
+    command.add_argument(
+        "--compound", type=str.upper, choices=circuits.COMPOUNDS, required=need_compound
+    )
+    command.add_argument("--age", type=int, default=1, help="laps on these tyres, this one too")
+    command.add_argument(
+        "--used",
+        type=str.upper,
+        choices=circuits.COMPOUNDS,
+        nargs="*",
+        default=[],
+        help="compounds raced earlier today",
+    )
+    command.add_argument("--stops", type=int, default=0, help="stops already made")
+    command.add_argument("--track", choices=list(strategy.TRACK), default="green")
 
 
 def build_parser():
@@ -34,6 +97,13 @@ def build_parser():
         "--practice", action="store_true", help="also score a blend with practice long runs"
     )
 
+    add("pit-backtest", "score the pit window models", lambda args: pit_backtest.backtest())
+    add_car_options(add("pit-window", "best lap to pit", pit_window), need_compound=False)
+    command = add("likely-stop", "when the team will probably pit", likely_stop)
+    add_car_options(command, need_compound=True)
+    command.add_argument("--gap-ahead", type=float, default=stops.USUAL_GAP, help="seconds")
+    command.add_argument("--gap-behind", type=float, default=stops.USUAL_GAP, help="seconds")
+
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 
     command = add(
@@ -47,8 +117,12 @@ def build_parser():
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
-    args.run(args)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        args.run(args)
+    except (ValueError, FileNotFoundError) as error:
+        parser.exit(1, f"error: {error}\n")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,8 @@ championships, on a free static site. Work in progress.
 | Lap data 2018 to 2026, clean-lap filter | Built |
 | Tyre wear model | First version, only slightly better than its baselines |
 | Race win, podium and points odds | First version |
-| Pit window, qualifying, championships, website | Not built yet |
+| Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
+| Qualifying, championships, website | Not built yet |
 
 ## Run
 
@@ -24,6 +25,10 @@ Needs Python 3.15 and git.
     python -m boxbox download-practice   # practice laps to data/
     python -m boxbox tyre-backtest --practice   # also try practice long runs
 
+    python -m boxbox pit-window --race "Bahrain Grand Prix"     # best lap to stop
+    python -m boxbox likely-stop --race "Bahrain Grand Prix" --compound MEDIUM
+    python -m boxbox pit-backtest        # score the pit models (several minutes)
+
     python -m boxbox download-results    # race results to data/
     python -m boxbox race-backtest       # score the odds model, write results/race/
     python -m boxbox race-predict --year 2026 --round 23
@@ -35,7 +40,8 @@ Needs Python 3.15 and git.
 
 ## Layout
 
-    boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, race.py, __main__.py
+    boxbox/     laps.py, results.py (downloads), clean.py, tyre*.py, circuits.py,
+                strategy.py, stops.py, pit_backtest.py, race.py, __main__.py
     tests/      checks for the downloads, cleaning and models
     docs/       how each model works and how well it does
 
