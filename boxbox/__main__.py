@@ -10,6 +10,8 @@ from boxbox import (
     laps,
     pit_backtest,
     race,
+    recommend,
+    recommend_backtest,
     results,
     stops,
     strategy,
@@ -46,6 +48,13 @@ def pit_window(args):
 def likely_stop(args):
     history, year, track, state = load_car(args)
     stops.describe(history, year, track, args.laps, state, args.gap_ahead, args.gap_behind)
+
+
+def recommend_plans(args):
+    past = recommend.load_past()
+    year = args.year or int(past.weekends["season"].max())
+    track = tyre.circuit(year, args.race)
+    recommend.describe(past, year, args.race, track, args.laps, args.driver)
 
 
 def add_car_options(command, need_compound):
@@ -104,6 +113,19 @@ def build_parser():
     add_car_options(command, need_compound=True)
     command.add_argument("--gap-ahead", type=float, default=stops.USUAL_GAP, help="seconds")
     command.add_argument("--gap-behind", type=float, default=stops.USUAL_GAP, help="seconds")
+
+    command = add("recommend", "suggest each driver's strategy after qualifying", recommend_plans)
+    command.add_argument("--race", required=True, help='for example "Bahrain Grand Prix"')
+    command.add_argument("--year", type=int, help="default: the latest season with results")
+    command.add_argument("--laps", type=int, help="race distance; default: as last time")
+    command.add_argument("--driver", type=str.upper, help="show more plans for one driver")
+
+    command = add(
+        "recommend-backtest",
+        "check the simulator against past races",
+        lambda args: recommend_backtest.backtest(args.advice),
+    )
+    command.add_argument("--advice", action="store_true", help="also compare advice with teams")
 
     add("web-export", "write the numbers the web page runs on", lambda args: web.export())
 
