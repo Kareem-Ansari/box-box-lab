@@ -61,6 +61,14 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
 To change a package version, edit `requirements.in` or `requirements-dev.in`, then rebuild the
 locked file with `uv pip compile --universal --generate-hashes --python-version 3.15`.
 
+## Licence
+
+The code and documentation written for this project are under the [MIT licence](LICENSE).
+
+The licence does **not** cover Formula 1 data or trade marks, or anything else belonging to
+other people, including the race results and lap data below and figures taken from them. It
+gives no right to use them. Each keeps its owner's terms.
+
 ## Data
 
 - Race results: [F1DB](https://github.com/f1db/f1db), CC BY 4.0.
