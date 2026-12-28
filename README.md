@@ -5,6 +5,8 @@ championships, on a free static site.
 
 **[See the live site](https://kareem-ansari.github.io/box-box-lab/)**
 
+[![Watch the 80-second tour](demo/poster.png)](https://kareem-ansari.github.io/box-box-lab/walkthrough.mp4)
+
 Work in progress.
 
 | Part | State |
