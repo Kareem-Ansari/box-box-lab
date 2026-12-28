@@ -75,7 +75,9 @@ pick the average and compare.
 The question box first answered 48 of 48 test questions correctly. Those questions were plainly
 worded and written alongside it. A harder, casually worded set, half of it kept aside while
 fixing, scored 17 of 25 and 15 of 21. It was saying "I don't know" to questions its numbers did
-answer. Current results are in [assistant.md](assistant.md).
+answer. After the fix it scored 24 of 25 and, on the half kept aside, 18 of 21. All of these
+questions were written alongside the assistant, so this is not an independent test. Details are
+in [assistant.md](assistant.md).
 
 Its safety does not rest on the prompt. The browser cannot supply facts, the model has no tools
 or secrets, and code checks every answer before it is shown. The check cannot judge reasoning.
