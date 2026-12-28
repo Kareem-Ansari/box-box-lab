@@ -655,6 +655,11 @@ h3 {
 
 /* Championship page */
 
+/* The round slider needs the full width, unlike the menus. */
+#inputs .field.rewind {
+  max-width: none;
+}
+
 input[type="range"] {
   width: 100%;
   min-height: 2.75rem;
