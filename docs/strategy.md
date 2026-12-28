@@ -46,11 +46,11 @@ before each race, and compares the simulated finish with the real one. Dry races
 
 | | 2020-24 (settings chosen here) | 2025-26 (held back) |
 |---|---|---|
-| Average miss in finishing position: simulator | 2.47 | 2.55 |
+| Average miss in finishing position: simulator | 2.45 | 2.54 |
 | Same: "finishes where they started" | 2.92 | 2.74 |
 | Win chance, Brier score: simulator / grid history (lower is better) | 0.029 / 0.034 | 0.027 / 0.026 |
-| Podium chance, Brier score: simulator / grid history | 0.065 / 0.072 | 0.060 / 0.062 |
-| Pole sitter won: real / simulator | 54% / 52% | 68% / 47% |
+| Podium chance, Brier score: simulator / grid history | 0.065 / 0.072 | 0.059 / 0.062 |
+| Pole sitter won: real / simulator | 54% / 53% | 68% / 48% |
 
 On 2025-26 the simulator is slightly better than the grid order, but **not clearly** (the 95%
 interval includes no difference). It has not kept up with how often pole won lately.

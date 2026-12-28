@@ -39,3 +39,27 @@ from resampling whole races.
 ## Not in this model
 Qualifying pace beyond grid position, practice, tyres, pit stops, safety cars, weather, circuit
 effects, sprint results. A later race simulator can replace `fit_predict`.
+
+## Other model types tried (December 2026)
+Walk-forward log loss (lower is better). Extra inputs: qualifying gap, race pace from earlier
+laps, practice long runs.
+
+| 2020-24, 107 races | Win | Podium | Points |
+|---|---|---|---|
+| Current model | 0.101 | 0.222 | 0.461 |
+| Same model type with the extra inputs | 0.101 | 0.221 | 0.460 |
+| Boosted trees, extra inputs | 0.103 | 0.228 | 0.464 |
+| Random forest, extra inputs | 0.103 | 0.224 | 0.463 |
+| Neural net, extra inputs | 0.111 | 0.224 | 0.453 |
+| Ranking model (Plackett-Luce), current inputs | 0.127 | 0.250 | 0.488 |
+| Average of current type and random forest, extra inputs | 0.100 | 0.219 | 0.458 |
+
+| 2025-26, 47 races, checked once | Win | Podium | Points |
+|---|---|---|---|
+| Current model | 0.088 | 0.204 | 0.475 |
+| Neural net, extra inputs | 0.100 | 0.210 | 0.465 |
+| Average of current type and random forest, extra inputs | 0.088 | 0.196 | 0.461 |
+
+The model is unchanged. The average is the best candidate: no worse anywhere, clearly better on
+podium and points in 2025-26, but not clearly better on 2020-24. Changing half-lives, winter
+carry-over, priors and regularisation made no useful difference.

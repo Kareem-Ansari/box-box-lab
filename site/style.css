@@ -387,3 +387,20 @@ footer {
   padding-top: 1rem;
   font-size: 0.85rem;
 }
+
+table.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.history th,
+.history td {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.history th:first-child {
+  text-align: left;
+}
