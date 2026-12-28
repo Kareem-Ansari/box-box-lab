@@ -15,6 +15,7 @@ from boxbox import (
     strategy,
     tyre,
     tyre_backtest,
+    web,
 )
 
 
@@ -103,6 +104,8 @@ def build_parser():
     add_car_options(command, need_compound=True)
     command.add_argument("--gap-ahead", type=float, default=stops.USUAL_GAP, help="seconds")
     command.add_argument("--gap-behind", type=float, default=stops.USUAL_GAP, help="seconds")
+
+    add("web-export", "write the numbers the web page runs on", lambda args: web.export())
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 

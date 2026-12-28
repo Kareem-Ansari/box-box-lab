@@ -231,14 +231,9 @@ def likely_lap(first_time, lap):
     return int(lap + reached[0]) if len(reached) else None
 
 
-def describe(history, season, track, laps, state, gap_ahead, gap_behind):
-    """Fit on all earlier seasons and print what one car will probably do."""
-    rows = lap_rows_before(history, season)
-    model = fit_logistic(expand(table(history, rows)), rows["pits"].to_numpy(float))
-    total = laps or history.laps_at(season, track)
-    if not 1 <= state.lap < total or not 1 <= state.age <= 100:
-        raise ValueError(f"lap must be from 1 to {total - 1}, tyre age from 1 to 100")
-    row = {
+def live_row(track, total, state, gap_ahead, gap_behind):
+    """One row, like lap_rows gives, for a car the user describes."""
+    return {
         "circuit": track,
         "total": total,
         "lap": max(state.lap, 2),
@@ -253,6 +248,16 @@ def describe(history, season, track, laps, state, gap_ahead, gap_behind):
         "ahead_pitted": 0.0,
         "behind_pitted": 0.0,
     }
+
+
+def describe(history, season, track, laps, state, gap_ahead, gap_behind):
+    """Fit on all earlier seasons and print what one car will probably do."""
+    rows = lap_rows_before(history, season)
+    model = fit_logistic(expand(table(history, rows)), rows["pits"].to_numpy(float))
+    total = laps or history.laps_at(season, track)
+    if not 1 <= state.lap < total or not 1 <= state.age <= 100:
+        raise ValueError(f"lap must be from 1 to {total - 1}, tyre age from 1 to 100")
+    row = live_row(track, total, state, gap_ahead, gap_behind)
     soon, first_time = outlook(model, Circumstances(history, season), row)
     lap = likely_lap(first_time, row["lap"])
     print(f"{season} {track}, {total} laps, {state.compound}, lap {state.lap}")
