@@ -2,7 +2,7 @@
 // out by boxbox/web_scorecard.py; this only draws them.
 
 import { element, card } from "./dom.js";
-import { percent } from "./format.js";
+import { percent, verdict } from "./format.js";
 import { modelTag } from "./models.js";
 import { reliabilityChart, runningChart } from "./scorecard-charts.js";
 
@@ -58,12 +58,6 @@ function ordinal(n) {
 }
 
 const signed = (value) => `${value > 0 ? "+" : ""}${value}%`;
-
-function verdict({ low, high }) {
-  if (low > 0) return ["Clearly ahead", "ahead"];
-  if (high < 0) return ["Clearly behind", "behind"];
-  return ["Could be luck", "unsure"];
-}
 
 function summary(view, questions, records, season) {
   const tiles = questions.map(({ id, periods }) => {

@@ -39,7 +39,7 @@ Needs Node 22 and a free [Cloudflare account](https://dash.cloudflare.com/sign-u
     npx wrangler login      # opens the browser; no key to copy or store
     npm run deploy          # prints https://boxbox-ask.<your-name>.workers.dev
 
-Then put that address in `site/js/ask/config.js` and in `connect-src` in `site/index.html`,
+Then put that address in `site/js/ask/config.js` and in `connect-src` in `site/predictions.html`,
 and add to the privacy section of `terms.html` that questions are sent to Cloudflare.
 
 The Worker reads the published data, so the site must first be rebuilt with the "why" levels.

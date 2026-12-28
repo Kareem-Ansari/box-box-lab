@@ -8,62 +8,61 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>Predictions · Box Box Lab</title>
-    <meta name="description" content="Unofficial computer predictions for qualifying and races, compared with what happened." />
-    <link rel="icon" href="data:," />
+    <title>Box Box Lab · Motor race predictions, checked against what happened</title>
+    <meta name="description" content="Machine learning predicts Formula 1 qualifying, races, pit stops and championships, then marks every guess." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Box Box Lab · Motor race predictions, checked against what happened" />
+    <meta property="og:description" content="Machine learning predicts Formula 1 qualifying, races, pit stops and championships, then marks every guess." />
+    <meta property="og:url" content="https://kareem-ansari.github.io/box-box-lab/" />
+    <meta property="og:image" content="https://kareem-ansari.github.io/box-box-lab/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="style.css" />
-    <script type="module" src="js/predictions.js"></script>
+    <script type="module" src="js/home.js"></script>
   </head>
   <body>
     <header>
-      <p class="brand">Box Box Lab</p>
-      <nav aria-label="Pages"><a href="index.html" aria-current="page">Predictions</a><a href="championship.html">Championship</a><a href="pit.html">Pit stops</a><a href="scorecard.html">Scorecard</a><a href="models.html">Models</a></nav>
-      <h1>Who will be fastest, and who will win?</h1>
-      <p class="intro">A computer makes its guess. See how it did.</p>
+      <p class="brand"><a href="./" aria-current="page">Box Box Lab</a></p>
+      <nav aria-label="Pages"><a href="predictions.html">Predictions</a><a href="championship.html">Championship</a><a href="pit.html">Pit stops</a><a href="scorecard.html">Scorecard</a><a href="models.html">Models</a></nav>
+      <h1>Predicting motor races, then checking every guess</h1>
+      <p class="intro">
+        Machine learning models learn from past Formula 1 seasons and estimate who will be
+        fastest, who will win, when to stop for new tyres and who will be champion.
+      </p>
+      <p class="actions">
+        <a class="button primary" href="predictions.html">See a prediction</a>
+        <a class="button" href="scorecard.html">How often was it right?</a>
+      </p>
     </header>
 
     <main>
-      <noscript><p class="notice">This page needs JavaScript to show the predictions.</p></noscript>
-      <p id="problem" class="notice" role="alert" hidden></p>
-      <p class="notice">
-        <span id="status"></span> Each prediction uses only what was known before the session.
-      </p>
-      <details class="card">
-        <summary>New to this sport? Start here</summary>
-        <p>About 20 drivers race for 10 or 11 teams, two cars each. Each one is a Grand Prix weekend.</p>
-        <dl class="words">
-          <dt>Practice</dt><dd>Test sessions early in the weekend. Nothing is won here.</dd>
-          <dt>Qualifying</dt><dd>Each driver tries to set the fastest single lap. This decides the starting order.</dd>
-          <dt>Pole position</dt><dd>First place at the start, won by the fastest in qualifying.</dd>
-          <dt>Podium</dt><dd>Finishing 1st, 2nd or 3rd.</dd>
-          <dt>Points</dt><dd>The top 10 finishers score points towards the championship.</dd>
-          <dt>Pit stop</dt><dd>A quick halt to change tyres. It costs around 20 seconds.</dd>
-          <dt>Tyres</dt><dd>Soft tyres are fastest but wear out soonest. Hard tyres last longest. Medium is in between.</dd>
-          <dt>Safety car</dt><dd>After an incident a car leads the field slowly. Stopping then loses less time.</dd>
-        </dl>
-      </details>
-
-      <form id="inputs" autocomplete="off">
-        <div class="row season">
-          <label class="field"><span>Season</span><select name="season"></select></label>
-          <label class="field"><span>Race</span><select name="round"></select></label>
-        </div>
-        <fieldset class="choices">
-          <legend class="hidden">What to predict</legend>
-          <label><input type="radio" name="view" value="quali" checked /><span>Qualifying</span></label>
-          <label><input type="radio" name="view" value="race" /><span>Race result</span></label>
-        </fieldset>
-        <fieldset id="models" class="choices">
-          <legend>Model that makes the prediction</legend>
-        </fieldset>
-        <p id="about-model" class="note" aria-live="polite"></p>
-      </form>
-
-      <section id="answer" aria-live="polite" aria-busy="true">
-        <p class="status">Loading the predictions…</p>
+      <section class="card" id="record" hidden aria-labelledby="record-title">
+        <h2 id="record-title">The record so far</h2>
+        <ul class="tiles"></ul>
+        <p class="note" id="record-note"></p>
       </section>
 
-      <section id="ask" class="card" hidden></section>
+      <section class="card" aria-labelledby="tour-title">
+        <h2 id="tour-title">A two-minute tour</h2>
+        <ol class="tour">
+          <li><a href="predictions.html">Pick a race</a><span>See who the computer expected, then what happened. Switch models to compare them.</span></li>
+          <li><a href="championship.html">Rewind a season</a><span>Watch the title chances move round by round.</span></li>
+          <li><a href="pit.html">Plan a pit stop</a><span>Choose a track and the best lap to change tyres is worked out in your browser.</span></li>
+          <li><a href="models.html">Look inside</a><span>Each model’s maths, scores, weaknesses and what else was tried.</span></li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="built-title">
+        <h2 id="built-title">How it is built</h2>
+        <ul class="built">
+          <li>A Python pipeline cleans lap data from 2018 to 2026 and fits the models.</li>
+          <li>Each past race is predicted using only what was known before it.</li>
+          <li>A plain HTML and JavaScript site with no framework. The pit model runs in the browser.</li>
+          <li>GitHub Actions rebuilds it when new data appears. It costs nothing to run.</li>
+          <li>Tests, linting, security scanning and hash-locked packages on every change.</li>
+        </ul>
+        <p><a href="https://github.com/Kareem-Ansari/box-box-lab" rel="noopener noreferrer">Read the code on GitHub</a></p>
+      </section>
     </main>
 
     <footer>
@@ -73,7 +72,7 @@
         are trade marks of Formula One Licensing B.V.
       </p>
       <p>Chances are estimates from our own models, not betting odds.</p>
-      <p>A non-commercial fan project. <a href="terms.html">Terms, disclaimer and privacy</a></p>
+      <p>A non-commercial fan project. <a href="terms.html">Terms, disclaimer and privacy</a> · <a href="https://github.com/Kareem-Ansari/box-box-lab" rel="noopener noreferrer">Code on GitHub</a></p>
       <p>
         Results: <a href="https://github.com/f1db/f1db" rel="noopener noreferrer">F1DB</a>,
         <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>;

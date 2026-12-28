@@ -15,3 +15,10 @@ export function percent(share) {
   if (share < 1 && share > 0.99) return "over 99%";
   return `${Math.round(share * 100)}%`;
 }
+
+// What a lead over the simple guess, with its 95% range, lets us say: words and a CSS class.
+export function verdict({ low, high }) {
+  if (low > 0) return ["Clearly ahead", "ahead"];
+  if (high < 0) return ["Clearly behind", "behind"];
+  return ["Could be luck", "unsure"];
+}
