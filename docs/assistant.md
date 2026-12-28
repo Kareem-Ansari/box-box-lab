@@ -41,7 +41,7 @@ Needs Node 22 or newer and a free [Cloudflare account](https://dash.cloudflare.c
     npm run deploy          # prints the address
 
 Deploy again after changing anything in `worker/`, `site/js/ask/` or `site/js/models.js`.
-A new address goes in `site/js/ask/config.js` and in `connect-src` in `site/index.html`.
+A new address goes in `site/js/ask/config.js` and in `connect-src` in `site/predictions.html`.
 
 To switch it off: set `ENDPOINT` to `""`, or `npx wrangler delete`.
 

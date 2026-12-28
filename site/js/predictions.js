@@ -122,6 +122,12 @@ function short(share) {
   return share > 0.99 ? ">99%" : `${Math.round(share * 100)}%`;
 }
 
+// "about 1 in 5" for long shots, "about 7 in 10" otherwise: "1 in 1" would read as certain.
+function inWords(share) {
+  if (share < 0.35) return `about 1 in ${Math.round(1 / Math.max(share, 0.01))}`;
+  return `about ${Math.min(9, Math.round(share * 10))} in 10`;
+}
+
 // `ours` is the chance from the model in use, shown when another model is picked.
 function chanceCell(share, ours) {
   const bar = shape("svg", { viewBox: "0 0 100 4", preserveAspectRatio: "none", "aria-hidden": "true" });
@@ -193,7 +199,7 @@ function headline(view, part, model) {
   const odds =
     share === undefined
       ? "This guess gives no chances, only an order. "
-      : `${short(share)} chance, about 1 in ${Math.max(1, Math.round(1 / share))}. `;
+      : `${short(share)} chance, ${inWords(share)}. `;
   return card(
     view.title,
     element("p", { class: "headline" }, data.drivers[favourite.driver]),

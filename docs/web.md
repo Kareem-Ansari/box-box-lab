@@ -1,10 +1,11 @@
 # Web page
 
-A static site with six pages:
+A static site with seven pages (and `404.html` for wrong addresses):
 
 | Page | Shows |
 |---|---|
-| `index.html` | Qualifying chances and race odds for every weekend from 2024, and who came first. Visitors can switch the model that makes them |
+| `index.html` | What the site is, the headline scores and a short tour |
+| `predictions.html` | Qualifying chances and race odds for every weekend from 2024, and who came first. Visitors can switch the model that makes them |
 | `championship.html` | Title chances for drivers and teams, replayed round by round from 2019 |
 | `pit.html` | The pit window, before and during a race. Its models run in the visitor's browser |
 | `scorecard.html` | How often the predictions were right: the lead over a simple guess, whether the chances hold up, and every weekend's favourite |
@@ -31,6 +32,16 @@ kept between builds in GitHub's cache, so a build fetches only new ones and the 
 raced. A correction upstream to an older season is picked up when the cache is renewed: when
 `laps.py` or the packages change, after a week unused, or by deleting it under Actions, Caches.
 The checks on downloaded data are the same, and a build with any problem is not published.
+
+## Browser checks
+
+`tests/browser/check.mjs` opens every page of the built site in Chromium, Firefox and WebKit
+(the engine inside Safari), on a narrow phone and a desktop, light and dark. It fails on a
+script error, sideways scrolling, a page that never loads or an accessibility problem that
+axe can detect. The publishing workflow runs it on the real data, and does not publish if it
+fails. It is not a test on a real iPhone.
+
+    cd tests/browser && npm ci --ignore-scripts && npx playwright install && npm run check
 
 ## Automatic updates
 
@@ -76,7 +87,9 @@ page repeats it in a `meta` tag, but `frame-ancestors` and the other headers do 
 To take the site offline: Settings, Pages, "Unpublish site", and disable the "Publish site"
 workflow under Actions so the next merge does not bring it back.
 
-Every new page needs the same footer; a test checks the disclaimer and the terms link.
+Every new page needs the same footer, menu, icon and share-preview tags; tests check the
+disclaimer, the terms link, the menu and that local links lead somewhere. The preview picture
+`site/preview.png` is rebuilt with `node demo/preview.mjs` (needs Playwright).
 
 ## Parts
 
@@ -90,6 +103,7 @@ Every new page needs the same footer; a test checks the disclaimer and the terms
 | `site/js/scorecard.js`, `scorecard-charts.js` | The scorecard page and its charts |
 | `boxbox/live.py` | The weekend in progress: who is in it and how they qualified |
 | `boxbox/sources.py` | Tells whether new data has been published since the last build |
+| `site/js/home.js` | The start page's headline scores |
 | `site/js/predictions.js` | The predictions page |
 | `site/js/models.js` | The name of every model |
 | `site/js/record.js`, `scores.js`, `models-page.js` | The score tables |

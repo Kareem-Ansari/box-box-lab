@@ -25,7 +25,7 @@ class Assistant(unittest.TestCase):
         config = (ROOT / "site" / "js" / "ask" / "config.js").read_text(encoding="utf-8")
         endpoint = re.search(r'ENDPOINT = "([^"]*)"', config).group(1)
         if endpoint:
-            page = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+            page = (ROOT / "site" / "predictions.html").read_text(encoding="utf-8")
             self.assertRegex(endpoint, r"^https://[a-z0-9.-]+$")
             self.assertIn(f"connect-src 'self' {endpoint};", page)
 

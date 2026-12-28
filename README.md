@@ -1,7 +1,11 @@
 # Box Box Lab
 
 Unofficial race strategy predictions: tyre wear, pit windows, qualifying, race odds and both
-championships, on a free static site. Work in progress.
+championships, on a free static site.
+
+**[See the live site](https://kareem-ansari.github.io/box-box-lab/)**
+
+Work in progress.
 
 | Part | State |
 |---|---|
@@ -11,7 +15,7 @@ championships, on a free static site. Work in progress.
 | Pit window: best and likely stop lap | First version, see [docs/pit-window.md](docs/pit-window.md) |
 | Strategy advice per driver after qualifying | First version, see [docs/strategy.md](docs/strategy.md) |
 | Qualifying order, pole and Q3 chances | First version, see [docs/qualifying.md](docs/qualifying.md) |
-| Web pages: predictions, pit stops, scorecard, models | First version, see [docs/web.md](docs/web.md) |
+| Web pages: start, predictions, championship, pit stops, scorecard, models | First version, see [docs/web.md](docs/web.md) |
 | Automatic updates each race weekend | Built, see [docs/web.md](docs/web.md) |
 | Drivers' and teams' championship odds | First version, see [docs/championship.md](docs/championship.md) |
 | Ask a question about a prediction | First version, see [docs/assistant.md](docs/assistant.md) |
@@ -63,6 +67,7 @@ Needs Python 3.15 and git. The tests of the web page also need Node 22 or newer.
     site/       the web pages: plain HTML, CSS and JavaScript, no packages or build step
     tests/      checks for the downloads, cleaning and models
     docs/       how each model works and how well it does
+    demo/       makes the share preview picture and records the walkthrough video
 
 To change a package version, edit `requirements.in` or `requirements-dev.in`, then rebuild the
 locked file with `uv pip compile --universal --generate-hashes --python-version 3.15`.
