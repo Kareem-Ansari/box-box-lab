@@ -9,6 +9,8 @@ from boxbox import (
     clean,
     laps,
     pit_backtest,
+    quali,
+    quali_backtest,
     race,
     recommend,
     recommend_backtest,
@@ -54,6 +56,12 @@ def recommend_plans(args):
     year = args.year or int(past.weekends["season"].max())
     track = tyre.circuit(year, args.race)
     recommend.describe(past, year, args.race, track, args.laps, args.driver)
+
+
+def quali_predict(args):
+    rows = quali.load()
+    year = args.year or int(rows["season"].max())
+    quali.describe(rows, year, args.race)
 
 
 def add_car_options(command, need_compound):
@@ -125,6 +133,11 @@ def build_parser():
         lambda args: recommend_backtest.backtest(args.advice),
     )
     command.add_argument("--advice", action="store_true", help="also compare advice with teams")
+
+    command = add("quali", "predict qualifying from practice", quali_predict)
+    command.add_argument("--race", required=True, help='for example "Monaco Grand Prix"')
+    command.add_argument("--year", type=int, help="default: the latest season with results")
+    add("quali-backtest", "score the qualifying model", lambda args: quali_backtest.backtest())
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 
