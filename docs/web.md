@@ -33,6 +33,16 @@ raced. A correction upstream to an older season is picked up when the cache is r
 `laps.py` or the packages change, after a week unused, or by deleting it under Actions, Caches.
 The checks on downloaded data are the same, and a build with any problem is not published.
 
+## Browser checks
+
+`tests/browser/check.mjs` opens every page of the built site in Chromium, Firefox and WebKit
+(the engine inside Safari), on a narrow phone and a desktop, light and dark. It fails on a
+script error, sideways scrolling, a page that never loads or an accessibility problem that
+axe can detect. The publishing workflow runs it on the real data, and does not publish if it
+fails. It is not a test on a real iPhone.
+
+    cd tests/browser && npm ci --ignore-scripts && npx playwright install && npm run check
+
 ## Automatic updates
 
 The same workflow also runs every hour. A first, short job asks whether TracingInsights or
