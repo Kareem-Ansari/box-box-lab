@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Championship · Box Box Lab</title>
+    <meta name="description" content="Unofficial computer estimates of who would be champion, replayed round by round." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/championship.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="brand">Box Box Lab</p>
+      <nav aria-label="Pages"><a href="index.html">Predictions</a><a href="championship.html" aria-current="page">Championship</a><a href="pit.html">Pit stops</a><a href="models.html">Models</a></nav>
+      <h1>Who will be champion?</h1>
+      <p class="intro">A computer plays out the rest of the season 10,000 times. Rewind a past season and watch its view change.</p>
+    </header>
+
+    <main>
+      <noscript><p class="notice">This page needs JavaScript to show the championship odds.</p></noscript>
+      <p id="problem" class="notice" role="alert" hidden></p>
+      <p class="notice">
+        Each chance uses only the races up to the round you pick. These are a model’s estimates,
+        not betting odds.
+      </p>
+      <details class="card">
+        <summary>New to this sport? Start here</summary>
+        <p>A season is a series of races. The top finishers of each score points, and whoever has the most at the end is champion.</p>
+        <dl class="words">
+          <dt>Round</dt><dd>One race weekend. A season has about 20 to 24.</dd>
+          <dt>Drivers’ championship</dt><dd>Each driver’s own points.</dd>
+          <dt>Teams’ championship</dt><dd>Both cars of a team added together. It is officially called the constructors’ championship.</dd>
+          <dt>Sprint</dt><dd>A shorter extra race on some weekends, worth fewer points.</dd>
+          <dt>Points leader</dt><dd>Whoever has the most points so far. The simplest guess is that they will win.</dd>
+        </dl>
+      </details>
+
+      <form id="inputs" autocomplete="off" hidden>
+        <fieldset class="choices">
+          <legend class="hidden">Which championship</legend>
+          <label><input type="radio" name="kind" value="drivers" checked /><span>Drivers</span></label>
+          <label><input type="radio" name="kind" value="teams" /><span>Teams</span></label>
+        </fieldset>
+        <label class="field"><span>Season</span><select name="season"></select></label>
+        <div class="field">
+          <label for="round">Rewind to after <output id="round-name"></output></label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="One round earlier">−</button>
+            <input type="range" id="round" name="round" min="0" step="1" />
+            <button type="button" data-step="1" aria-label="One round later">+</button>
+          </div>
+        </div>
+      </form>
+
+      <section id="answer" aria-busy="true">
+        <p class="status">Loading the odds…</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        This website is unofficial and is not associated in any way with the Formula 1 companies.
+        F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks
+        are trade marks of Formula One Licensing B.V.
+      </p>
+      <p>Chances are estimates from our own models, not betting odds.</p>
+      <p>A non-commercial fan project. <a href="terms.html">Terms, disclaimer and privacy</a></p>
+      <p>
+        Results: <a href="https://github.com/f1db/f1db" rel="noopener noreferrer">F1DB</a>,
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>;
+        the predictions are our own calculations from them. Lap data:
+        <a href="https://github.com/TracingInsights" rel="noopener noreferrer">TracingInsights</a>
+        (MIT and Apache 2.0).
+      </p>
+    </footer>
+  </body>
+</html>

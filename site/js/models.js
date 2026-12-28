@@ -5,6 +5,7 @@ import { element } from "./dom.js";
 
 export const MODELS = {
   "practice-form": { name: "Practice and recent form", method: "weighted sum" },
+  "season-sim": { name: "Season simulator", method: "10,000 played-out seasons" },
   "grid-ratings": { name: "Starting position and ratings", method: "logistic regression" },
   "strategy-search": { name: "Strategy search", method: "tries every plan" },
   "likely-stop": { name: "Likely stop", method: "logistic regression" },
