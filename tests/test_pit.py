@@ -162,6 +162,24 @@ class Circuits(unittest.TestCase):
         moves = circuits.safety_car(periods, 2025, "Test Grand Prix")
         np.testing.assert_allclose(moves.sum(axis=1), 1)
 
+    def test_lap_one_is_left_out_of_the_safety_car_rate(self):
+        laps = race_laps()
+        laps.loc[laps["lap"].isin([1, 2]), "state"] = circuits.SC
+        periods = circuits.neutralisations(laps)
+        self.assertEqual(
+            periods[["sc_starts", "sc_later", "quiet_later"]].iloc[0].tolist(), [1, 0, 18]
+        )
+        self.assertTrue(periods["sc_lap1"].iat[0])
+        moves = circuits.safety_car(periods, 2025, "Test Grand Prix")
+        self.assertEqual(moves[circuits.GREEN, circuits.SC], 0)
+        self.assertAlmostEqual(moves[circuits.SC, circuits.SC], 0.5)
+
+    def test_safety_car_summary_counts_races(self):
+        laps = race_laps()
+        laps.loc[laps["lap"].isin([5, 6]), "state"] = circuits.SC
+        found = circuits.safety_car_summary(circuits.neutralisations(laps))
+        self.assertEqual(found[["races", "sc", "vsc", "lap1"]].to_numpy().tolist(), [[1, 1, 0, 0]])
+
 
 class LikelyStop(unittest.TestCase):
     def test_labels_stops_and_gaps(self):

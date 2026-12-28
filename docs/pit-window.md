@@ -14,14 +14,27 @@ Both read the per-circuit facts in `boxbox/circuits.py`, always from earlier sea
 |---|---|
 | Pit loss | In-lap plus out-lap against cars staying out, last 3 seasons |
 | Pit loss behind a safety car | The same over 4 laps, so the car can rejoin the queue; pooled over all circuits |
-| Safety car and VSC | How often one starts per lap and how long it lasts, all dry races since 2018 |
+| Safety car and VSC | How often one starts per lap after lap 1, and how long it lasts, all dry races since 2018 |
 | Wear | The tyre model's forecast (see `tyre-model.md`) with the fuel effect taken out |
 | New tyre pace | Soft and hard against medium, pooled over all races |
 | Longest stint | 95% of past stints at the circuit were no longer than this |
 
 A circuit with little data is pulled towards the all-circuit average.
 
-## Best stop
+## Safety cars
+
+    python -m boxbox safety-cars                              # every circuit
+    python -m boxbox safety-cars --race "Monaco Grand Prix"   # one circuit, race by race
+
+Tested on 2020-24 (92 dry races), each predicted from earlier seasons only:
+
+- **Lap 1 is different.** A safety car starts on 18% of first laps and about 0.8% of later
+  ones. No plan or simulation starts one on lap 1, so lap 1 is left out of the rate. Counting
+  it predicted 0.71 safety cars per race after lap 1, against 0.54 that happened; without it,
+  0.51. The other scores barely move.
+- **A circuit's own history says little.** Using the same rate everywhere scores as well as
+  using each circuit's. Trusting the circuit more scores clearly worse, so the blend stays.
+- Also tried, no clear gain: learning from wet races too, and counting recent seasons more.
 A lap costs compound pace plus wear times tyre age; a stop costs the pit loss. The search works
 backwards from the last lap over every tyre, age and track state, with safety cars arriving at
 random. It allows up to 2 more stops and requires two dry compounds. It is exact, so it replaces
@@ -47,9 +60,9 @@ same model told only how far the tyre is past its usual stint length.
 | Same, AUC: model / baseline (higher is better) | 0.815 / 0.709 | 0.800 / 0.687 |
 | First stop, average miss in laps: likely-stop model | 8.05 | 7.71 |
 | First stop, average miss in laps: usual stint length | 7.68 | 8.29 |
-| First stop, average miss in laps: best plan | 8.74 | 8.65 |
-| Team stopped inside the 1 s window | 34% | 33% |
-| Team stopped inside the 8-in-10 range | 67% | 67% |
+| First stop, average miss in laps: best plan | 8.82 | 8.67 |
+| Team stopped inside the 1 s window | 33% | 33% |
+| Team stopped inside the 8-in-10 range | 67% | 68% |
 
 - "Within 3 laps" is clearly better than the baseline in both periods.
 - Naming the first stop lap early in the race is **no better** than the usual stint length

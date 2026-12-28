@@ -117,6 +117,11 @@ class SameAnswers(unittest.TestCase):
                     found["secondStopSaves"], expected["second_stop_saves"], places=2
                 )
 
+    def test_safety_car_history(self):
+        past = web.past_safety_cars(self.history.periods, self.season, TRACKS[0])
+        self.assertEqual([race["season"] for race in past], [2025, 2024])
+        self.assertEqual([race["sc"] for race in past], [1, 1])
+
     def test_likely_stop(self):
         known = stops.Circumstances(self.history, self.season)
         for question, answer in zip(self.questions, self.answers, strict=True):

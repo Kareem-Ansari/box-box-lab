@@ -39,6 +39,7 @@ def circuit_facts(history, known, season, track):
         "laps": setup.laps,
         "loss": list(setup.loss),
         "moves": setup.moves.tolist(),
+        "safetyCars": past_safety_cars(history.periods, season, track),
         "wear": setup.wear.tolist(),
         "offset": setup.offset.tolist(),
         "limit": setup.limit.tolist(),
@@ -49,6 +50,15 @@ def circuit_facts(history, known, season, track):
         "stopWear": [facts["wear"][c] for c in COMPOUNDS],
         "stopLoss": facts["pit_loss"],
     }
+
+
+def past_safety_cars(periods, season, track):
+    """This circuit's earlier dry races, newest first, for the page to show."""
+    past = periods[(periods["season"] < season) & (periods["circuit"] == track)]
+    return [
+        {"season": int(r.season), "sc": int(r.sc_starts), "vsc": int(r.vsc_starts)}
+        for r in past.sort_values("season", ascending=False).itertuples()
+    ]
 
 
 def build(history, season, tracks, model):

@@ -40,3 +40,23 @@ likely understated.
 ## 2018
 2018 tyres had other names. `boxbox/compounds.py` renames each weekend's three to SOFT, MEDIUM
 and HARD, so 2018 counts as history. It changes the scores very little.
+
+## Other model types tried (December 2026)
+Each season was predicted from earlier seasons only, on 2020-24, with the same score as above.
+
+| Model | Error (s/lap) | Against the current 0.3704 |
+|---|---|---|
+| Boosted trees (LightGBM) on wear per race | 0.3745 to 0.3787 | No better, or worse |
+| Random forest on wear per race | 0.3739 | No clear difference |
+| Bayesian model sharing strength across tracks and tyres | 0.3697 | No clear difference |
+| Neural net on single laps | 0.3678 | No clear difference |
+| Boosted trees, tyre age only, on single laps | 0.3708 | No clear difference |
+| Smooth curve over the race lap and tyre age | 0.3670 | Slightly better, see below |
+
+- The only small gain comes from the lap of the race (fuel and track getting faster). It is the
+  same for every plan, so it would not change any strategy advice.
+- Trees on single laps looked much better (down to 0.360) while they could see the gap to the
+  car ahead or how long the stint turned out to be. Neither is known beforehand, so that gain
+  was not real.
+- Fitting a race's own laps would score 0.334. That is the room left, but it needs knowledge of
+  the day itself. Updating wear from the first 10 to 30 laps of the race gained at most 0.01.

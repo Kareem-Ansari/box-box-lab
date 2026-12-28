@@ -201,6 +201,42 @@ function during(circuit, state, found, likely) {
   ];
 }
 
+// What happened here before. The model uses these, blended with all other circuits.
+function safetyCarHistory(races) {
+  if (!races.length) return card("Safety cars here", element("p", {}, "No earlier dry race."));
+  const withOne = (kind) => `${races.filter((r) => r[kind] > 0).length} of ${races.length}`;
+  const rows = races.map((r) =>
+    element(
+      "tr",
+      {},
+      element("th", { scope: "row" }, String(r.season)),
+      element("td", {}, String(r.sc)),
+      element("td", {}, String(r.vsc)),
+    ),
+  );
+  const headings = ["Season", "Safety cars", "Virtual"].map((text) =>
+    element("th", { scope: "col" }, text),
+  );
+  return card(
+    "Safety cars here",
+    facts([
+      ["Dry races with a safety car", withOne("sc")],
+      ["Dry races with a virtual safety car", withOne("vsc")],
+    ]),
+    element(
+      "table",
+      { class: "history" },
+      element("thead", {}, element("tr", {}, ...headings)),
+      element("tbody", {}, ...rows),
+    ),
+    element(
+      "p",
+      { class: "note" },
+      "A few races say little about the next one, so the model leans on the average of all circuits.",
+    ),
+  );
+}
+
 export function render(target, circuit, states, { windows, likely }) {
   const stop = (value) => value.toFixed(1);
   const [green, sc, vsc] = circuit.loss;
@@ -213,5 +249,5 @@ export function render(target, circuit, states, { windows, likely }) {
   const cards = likely
     ? during(circuit, states[0], windows[0], likely)
     : before(circuit, states, windows);
-  target.replaceChildren(...cards, cost);
+  target.replaceChildren(...cards, safetyCarHistory(circuit.safetyCars), cost);
 }

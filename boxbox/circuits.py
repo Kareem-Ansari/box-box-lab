@@ -86,32 +86,45 @@ def pit_loss(stops, season, track):
 
 
 def neutralisations(d):
-    """One row per dry race: safety car and VSC periods, as seen by the leader."""
+    """One row per dry race: safety car and VSC periods, as seen by the leader.
+
+    Lap 1 is kept apart: `sc_lap1` and `vsc_lap1` say whether one was out on it, `sc_later`
+    and `vsc_later` count those that began afterwards, and `quiet_later` counts the green
+    laps after lap 1.
+    """
     leader = d[~d["wet_race"] & (d["pos"] == 1)].drop_duplicates(RACE + ["lap"])
     rows = []
     for (season, race), laps in leader.sort_values("lap").groupby(RACE):
         state = laps["state"].to_numpy()
+        later = laps["lap"].to_numpy() > 1
         row = {"season": season, "race": race, "circuit": laps["circuit"].iat[0]}
         row["laps"] = len(state)
+        row["quiet_later"] = int(((state == GREEN) & later).sum())
         for name, code in (("sc", SC), ("vsc", VSC)):
             active = state == code
-            row[f"{name}_starts"] = int((active & ~np.r_[False, active[:-1]]).sum())
+            begins = active & ~np.r_[False, active[:-1]]
+            row[f"{name}_starts"] = int(begins.sum())
+            row[f"{name}_later"] = int((begins & later).sum())
+            row[f"{name}_lap1"] = bool((active & ~later).any())
             row[f"{name}_laps"] = int(active.sum())
         rows.append(row)
     return pd.DataFrame(rows)
 
 
 def safety_car(periods, season, track):
-    """3 by 3 table: chance of going from one track state to another on the next lap."""
+    """3 by 3 table: chance of going from one track state to another on the next lap.
+
+    The chance of one beginning is measured after lap 1 only. Lap 1 brings a safety car far
+    more often than any other lap, and no plan or simulation starts one there, so counting
+    it would put too many into the rest of the race.
+    """
     past = periods[periods["season"] < season]
     here = past[past["circuit"] == track]
     start, stay = [], []
     for name in ("sc", "vsc"):
-        green_laps = past["laps"] - past["sc_laps"] - past["vsc_laps"]
-        average = past[f"{name}_starts"].sum() / green_laps.sum()
-        quiet = (here["laps"] - here["sc_laps"] - here["vsc_laps"]).sum()
-        starts = here[f"{name}_starts"].sum() + average * PRIOR_SC_LAPS
-        start.append(starts / (quiet + PRIOR_SC_LAPS))
+        average = past[f"{name}_later"].sum() / past["quiet_later"].sum()
+        starts = here[f"{name}_later"].sum() + average * PRIOR_SC_LAPS
+        start.append(starts / (here["quiet_later"].sum() + PRIOR_SC_LAPS))
         length = past[f"{name}_laps"].sum() / max(past[f"{name}_starts"].sum(), 1)
         stay.append(1 - 1 / max(length, 1))
     return np.array(
@@ -120,6 +133,16 @@ def safety_car(periods, season, track):
             [1 - stay[0], stay[0], 0],
             [1 - stay[1], 0, stay[1]],
         ]
+    )
+
+
+def safety_car_summary(periods):
+    """One row per circuit: in how many dry races a safety car or VSC came out."""
+    seen = periods.assign(
+        sc=periods["sc_starts"] > 0, vsc=periods["vsc_starts"] > 0, lap1=periods["sc_lap1"]
+    )
+    return seen.groupby("circuit", as_index=False).agg(
+        races=("season", "size"), sc=("sc", "sum"), vsc=("vsc", "sum"), lap1=("lap1", "sum")
     )
 
 
