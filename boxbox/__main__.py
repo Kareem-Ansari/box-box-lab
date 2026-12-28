@@ -5,6 +5,7 @@ import argparse
 import pandas as pd
 
 from boxbox import (
+    championship,
     circuits,
     clean,
     laps,
@@ -22,6 +23,7 @@ from boxbox import (
     tyre,
     tyre_backtest,
     web,
+    web_championship,
     web_predictions,
 )
 
@@ -93,6 +95,8 @@ def web_export(args):
     content = web_predictions.build()
     web.write_json(content, web.OUT.with_name("predictions.json"))
     print(f"Wrote {len(content['weekends'])} weekends to {web.OUT.with_name('predictions.json')}.")
+    print("Simulating the championship after every round (a minute or two).")
+    web.write_json(web_championship.build(), web.OUT.with_name("championship.json"))
     sources.write_status()
 
 
@@ -201,6 +205,19 @@ def build_parser():
     command.add_argument("--year", type=int, help="default: the latest season with results")
     add("quali-backtest", "score the qualifying model", lambda args: quali_backtest.backtest())
     add("web-export", "write the data the web pages read", web_export)
+
+    add(
+        "championship-backtest",
+        "score the championship simulator after every past round",
+        lambda args: championship.backtest(),
+    )
+    command = add(
+        "championship",
+        "title odds as they stood after a round",
+        lambda args: championship.describe(args.year, args.round),
+    )
+    command.add_argument("--year", type=int, required=True)
+    command.add_argument("--round", type=int, required=True)
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 
