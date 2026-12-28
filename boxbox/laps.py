@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import date
@@ -35,6 +36,9 @@ PRACTICE = ["Practice 1", "Practice 2", "Practice 3"]  # sprint weekends have on
 RACE_NAME = re.compile(r"[\w '\-]{1,60} Grand Prix")
 DRIVER_CODE = re.compile(r"[A-Z0-9]{2,4}")
 MAX_BYTES = 5_000_000  # a lap file is far smaller than this
+RETRIES = 8  # waits about 3 minutes in all before giving up on one file
+LONGEST_WAIT = 60  # seconds
+CLONE_ATTEMPTS = 3
 
 TEXT = ["compound", "status", "drv", "dNum", "team", "lSD", "delR", "ms1", "ms2", "ms3"]
 YESNO = ["pb", "fresh", "del", "ff1G", "iacc", "wR"]
@@ -49,7 +53,13 @@ OPTIONAL = ["ms1", "ms2", "ms3"]  # mini-sector flags; some 2024 practice files 
 
 def make_session():
     """A web session that retries when the server is busy or the connection drops."""
-    retry = Retry(total=5, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])
+    retry = Retry(
+        total=RETRIES,
+        backoff_factor=1,
+        backoff_max=LONGEST_WAIT,
+        backoff_jitter=1,  # so that parallel downloads do not all return at once
+        status_forcelist=[429, 500, 502, 503, 504],
+    )
     session = requests.Session()
     session.mount("https://", HTTPAdapter(pool_maxsize=8, max_retries=retry))
     return session
@@ -68,20 +78,24 @@ def git(*args):
     return result.stdout.strip()
 
 
+def clone(url, folder):
+    """Clone a repository's file list, trying again if GitHub has a passing problem."""
+    for attempt in range(1, CLONE_ATTEMPTS + 1):
+        try:
+            git("clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout", url, folder)
+            return
+        except subprocess.CalledProcessError, subprocess.TimeoutExpired:
+            if attempt == CLONE_ATTEMPTS:
+                raise
+            # A failed clone removes what it made, so the folder can be used again.
+            time.sleep(10 * attempt)
+
+
 @contextmanager
 def clone_index(year):
     """A throwaway clone of a season's file list, without the files themselves."""
     with tempfile.TemporaryDirectory() as tmp:
-        git(
-            "clone",
-            "-q",
-            "--depth",
-            "1",
-            "--filter=blob:none",
-            "--no-checkout",
-            f"https://github.com/TracingInsights/{year}.git",
-            tmp,
-        )
+        clone(f"https://github.com/TracingInsights/{year}.git", tmp)
         yield tmp
 
 

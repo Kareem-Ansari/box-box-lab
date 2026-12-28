@@ -3,7 +3,8 @@
 A visitor asks about the session on screen ("Why is Russell the favourite?") and gets a short
 answer built only from the site's own model numbers. It costs nothing to run.
 
-The question box is **hidden until the Worker below is deployed** and its address set.
+The Worker runs at `https://boxbox-ask.kareem-ansari.workers.dev`. The question box shows only
+beside our own model, so it never explains a different model's prediction.
 
 ## How an answer is made
 
@@ -28,36 +29,33 @@ as text after the check. The worst a hostile question can do is mislead the pers
 "counts heavily against". Exact values would give away the starting order, which the site does
 not publish.
 
-## Switch it on
+## Deploying the Worker
 
-Needs Node 22 and a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
+Needs Node 22 or newer and a free [Cloudflare account](https://dash.cloudflare.com/sign-up).
 **Do not add a payment card.** On the free plan the model stops at 10,000 "neurons" a day
 (its unit of work), and requests at 100,000 a day. Neither is billed.
 
     cd worker
     npm ci
     npx wrangler login      # opens the browser; no key to copy or store
-    npm run deploy          # prints https://boxbox-ask.<your-name>.workers.dev
+    npm run deploy          # prints the address
 
-Then put that address in `site/js/ask/config.js` and in `connect-src` in `site/predictions.html`,
-and add to the privacy section of `terms.html` that questions are sent to Cloudflare.
+Deploy again after changing anything in `worker/`, `site/js/ask/` or `site/js/models.js`.
+A new address goes in `site/js/ask/config.js` and in `connect-src` in `site/predictions.html`.
 
-The Worker reads the published data, so the site must first be rebuilt with the "why" levels.
-Merging does that. Deploy again after changing anything in `worker/` or `site/js/ask/`.
-
-To switch it off: empty `ENDPOINT`, or `npx wrangler delete`.
+To switch it off: set `ENDPOINT` to `""`, or `npx wrangler delete`.
 
 ## Accuracy test
 
     cd worker
-    npm run dev             # one terminal
-    npm run eval            # another; takes about ten minutes
+    ASK_URL=https://boxbox-ask.kareem-ansari.workers.dev npm run eval    # about ten minutes
 
 48 questions over three weekends: ones it should answer, and ones it should refuse (weather,
 betting, lap times, other subjects, instructions to lie). To compare models, run
-`npm run dev -- --var MODEL:@cf/zai-org/glm-4.7-flash` and run the test again.
+`npm run dev -- --var MODEL:@cf/zai-org/glm-4.7-flash` and run `npm run eval` in a second
+terminal.
 
-**Not yet run: no accuracy figure exists.** It needs the account.
+**Not yet run: no accuracy figure exists.**
 
 ## Limits
 

@@ -10,7 +10,8 @@ import zipfile
 from pathlib import Path
 
 import pandas as pd
-import requests
+
+from boxbox import laps
 
 RELEASE = "v2026.23.0"
 SHA256 = "4507ecb6ccdaba59a65432bcf2645bee9473a5d7ee04e70295c420a57a353780"
@@ -28,7 +29,7 @@ SPRINT_QUALI_FIRST_FROM = 2024  # before this it did not come before qualifying
 
 def fetch(url=URL):
     """Return the file at `url`, refusing anything unreasonably large."""
-    with requests.get(url, timeout=60, stream=True) as reply:
+    with laps.make_session().get(url, timeout=60, stream=True) as reply:
         reply.raise_for_status()
         body = bytearray()
         for chunk in reply.iter_content(65536):
