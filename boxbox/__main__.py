@@ -17,6 +17,7 @@ from boxbox import (
     strategy,
     tyre,
     tyre_backtest,
+    web,
 )
 
 
@@ -125,6 +126,8 @@ def build_parser():
         lambda args: recommend_backtest.backtest(args.advice),
     )
     command.add_argument("--advice", action="store_true", help="also compare advice with teams")
+
+    add("web-export", "write the numbers the web page runs on", lambda args: web.export())
 
     add("race-backtest", "score the race odds model", lambda args: race.backtest())
 
