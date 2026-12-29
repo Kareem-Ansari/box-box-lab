@@ -5,6 +5,8 @@ how often it has been right. A static site with no server of its own and no runn
 
 **[See the live site](https://kareem-ansari.github.io/box-box-lab/)** · **[Read the case study](docs/case-study.md)**
 
+[![Watch the 80-second tour](demo/poster.png)](https://kareem-ansari.github.io/box-box-lab/walkthrough.mp4)
+
 Unofficial fan project, not associated with the Formula 1 companies.
 
 ![The scorecard page: the race model against a guess from starting position alone](docs/images/scorecard.png)

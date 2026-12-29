@@ -1,5 +1,7 @@
 // Records the captioned walkthrough of the site as a 1080p video.
 //
+// The published copies are site/walkthrough.mp4 and demo/poster.png: copy them there from demo/out/.
+//
 //     node demo/record.mjs                 # records the live site
 //     node demo/record.mjs --local         # records site/ as if it were live (needs web-export)
 //
@@ -126,6 +128,26 @@ async function press(selector, seconds) {
   await hold(seconds);
 }
 
+// The picture in the README that opens the video: the start page with a play button.
+async function poster() {
+  await page.evaluate(() => {
+    document.querySelector("#demo-caption").hidden = true;
+    const button = document.createElement("div");
+    button.id = "demo-play";
+    button.textContent = "▶ Watch the 80-second tour";
+    button.style.cssText =
+      "position:fixed;left:50%;bottom:40px;transform:translateX(-50%);white-space:nowrap;" +
+      "padding:14px 28px;border-radius:999px;background:#ffb13d;color:#0e1116;" +
+      "font:700 20px system-ui,sans-serif;box-shadow:0 6px 30px #000c;";
+    document.body.append(button);
+  });
+  await page.screenshot({ path: `${OUT}poster.png` });
+  await page.evaluate(() => {
+    document.querySelector("#demo-play").remove();
+    document.querySelector("#demo-caption").hidden = false;
+  });
+}
+
 async function endCard() {
   await page.evaluate(
     ({ zoom }) => {
@@ -157,6 +179,7 @@ async function endCard() {
 
 await open("", "Machine learning predictions for motor racing, checked against what happened");
 await page.waitForSelector("#record:not([hidden])");
+await poster();
 await hold(3.5);
 await show("#record", 4);
 
