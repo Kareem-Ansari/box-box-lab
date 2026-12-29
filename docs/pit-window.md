@@ -47,8 +47,13 @@ the best lap fell for 80% of them.
 ## Likely stop
 Logistic regression on: tyre age, age against the usual stint, race distance run, compound,
 stops made, safety car or VSC, gaps, whether the cars just ahead and behind stopped, wear and pit
-loss. Gradient boosted trees scored about the same on 2020-24 (AUC 0.849 against 0.848), so the
-simpler model is used. Team habits made no useful difference and were left out.
+loss. Gradient boosted trees scored the same on 2020-24, so the simpler model is used. Team habits
+made no useful difference and were left out.
+
+That comparison asks a narrower question than the table below: does the car stop at the end of
+**this** lap? Both score an AUC of 0.846 (LightGBM with 300 trees, learning rate 0.02, 15 leaves,
+at least 200 laps a leaf; each season predicted from earlier ones). The table asks whether it
+stops **within 3 laps**, which is harder to rank: AUC 0.815.
 
 ## How well it does
 `pit-backtest` predicts each season from earlier seasons only, on dry races. The baseline is the
