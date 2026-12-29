@@ -180,3 +180,15 @@ test("the harder sets mark what the visitor reads", () => {
   assert.ok(markShown(refuse, UNKNOWN));
   assert.ok(!markShown(refuse, "Ann Alpha."));
 });
+
+test("a name the data has never heard of is caught", () => {
+  for (const answer of [
+    "John Smith is likely to take pole.",
+    "Ann Alpha is favourite, ahead of John Smith.",
+    "Ann Smith is favourite.",
+    "Ann Bravo is favourite.",
+    "Smith's chance is good.",
+  ]) {
+    assert.notEqual(check(answer), null, answer);
+  }
+});
