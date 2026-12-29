@@ -1,6 +1,6 @@
 // The guard between the language model and the visitor. An answer is shown only if every
-// number and name in it can be traced to the facts. It cannot judge the reasoning; the
-// accuracy test in worker/eval/ is for that.
+// number and capitalised name in it can be traced to the facts. It cannot judge the
+// reasoning; the accuracy test in worker/eval/ is for that.
 
 export const MAX_ANSWER = 600;
 
@@ -11,6 +11,28 @@ const BANNED = [
   // Percentages written as words would slip past the number check.
   [/(?<![\d%] ?)\b(percent|per cent)\b|\b(half|third|quarter|twice|double|triple)\b/i, "worded number"],
 ];
+
+// Ordinary English that may start a sentence. Any other capitalised word has to be in the
+// facts, so a name nobody has heard of is refused. A word missing here only costs a
+// ready-made answer in place of the model's, so keep names out of this list.
+const ORDINARY = new Set(
+  `a about above according across actually additionally after again against ahead all almost
+  alone also although altogether among an and another any are area around as at based be
+  because been before behind being below best better between both but by can chance chances
+  clearly close compared consequently currently despite did do does doesn don driver drivers
+  during each either even every factor factors favourite few finally finishing first following
+  for form from further furthermore given good great had has have having he her here hers him
+  his how however i if in indeed instead into is isn it its just key last lastly least less
+  like likely looking looks main many mainly meanwhile model models more moreover most mostly
+  much my neither nevertheless next no nobody none nor not now of on once one only or other
+  others our out over overall pace past points pole podium position practice predicted
+  predictions qualifying race rather recent regarding second she short similarly simply since
+  so some starting still strong stronger strongest such sure team teams than thanks that the
+  their them then there therefore these they this those though three through thus to today
+  together top two ultimately under unfortunately unlike until up use very was we weather
+  well were what when where whereas whether which while who why will winning with within
+  without won yeah yep nope yes yet okay ok sorry ai formula you your`.split(/\s+/),
+);
 
 const plain = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "");
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -25,6 +47,26 @@ export function shortName(name) {
 export function namedDrivers(text, drivers) {
   const flat = plain(text);
   return drivers.filter((d) => mentions(flat, plain(d.name)) || mentions(flat, shortName(d.name)));
+}
+
+// Whether the answer has a capitalised name that the facts do not: a word found neither in
+// them nor in ordinary English, or one driver's first name with someone else's surname.
+function inventedName(answer, facts, factsAsText) {
+  const flat = plain(answer);
+  const known = new Set(plain(factsAsText).toLowerCase().match(/\p{L}+/gu));
+  const capitalised = flat.match(/(?<!\p{L})\p{Lu}\p{L}*/gu) ?? [];
+  if (capitalised.some((w) => !known.has(w.toLowerCase()) && !ORDINARY.has(w.toLowerCase()))) {
+    return true;
+  }
+  return facts.drivers.some((d) => {
+    const [first, surname] = [plain(d.name).split(" ")[0], shortName(d.name).split(" ")[0]];
+    const pairs = flat.matchAll(new RegExp(`(?<!\\p{L})${escape(first)} +(\\p{Lu}\\p{L}*)`, "gu"));
+    // Several drivers can share a first name, so any of their surnames will do.
+    const theirs = facts.drivers
+      .filter((o) => plain(o.name).split(" ")[0] === first)
+      .map((o) => shortName(o.name).split(/[ -]/)[0]);
+    return surname !== first && [...pairs].some(([, next]) => !theirs.includes(next));
+  });
 }
 
 const numbers = (text) => text.match(/\d+(\.\d+)?/g) ?? [];
@@ -50,6 +92,8 @@ export function problem(answer, facts, factsAsText, everyone) {
   for (const name of everyone.teams) {
     if (!here.has(name) && mentions(flat, plain(name))) return "team not in this session";
   }
+
+  if (inventedName(answer, facts, factsAsText)) return "unknown name";
 
   const known = new Set(numbers(factsAsText));
   if (numbers(answer).some((n) => !known.has(n))) return "unknown number";

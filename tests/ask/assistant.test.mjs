@@ -188,7 +188,18 @@ test("a name the data has never heard of is caught", () => {
     "Ann Smith is favourite.",
     "Ann Bravo is favourite.",
     "Smith's chance is good.",
+    "JOHN SMITH is likely to take pole.",
   ]) {
     assert.notEqual(check(answer), null, answer);
+  }
+});
+
+test("ordinary sentences are not mistaken for names", () => {
+  for (const answer of [
+    "Yeah, Ann Alpha is the favourite for the Test Grand Prix.",
+    "However, Bravo isn't far behind. It's close at Bluewater and Redline.",
+    "Overall, the model's record is 13 of 24. Unfortunately, it doesn't know the weather.",
+  ]) {
+    assert.equal(check(answer), null, answer);
   }
 });
