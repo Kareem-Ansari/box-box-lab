@@ -68,12 +68,34 @@ the assistant, and an answer is marked right if it names the right driver (and, 
 right chance). The 18 answers were also read against the facts and no wrong number or reason was
 found. It is one run.
 
-A further 18 questions, not in the test, showed what it is weak at:
+### Harder questions
 
-- It says "I don't know" to some things the facts do answer: "How accurate is this?", "Who is
-  most likely to be second?", "Which team has the best chance?", "whos gonna win lol".
-- Asked why one driver is ahead of another, it may repeat their chances without giving a reason.
-  (In the case tried, the model's factors for the two drivers were at the same levels.)
+Slang, typos, vague wording and false premises (`worker/eval/hard.mjs`), marked on what the
+visitor reads, whether the model or the ready-made answer wrote it. One half was used while
+changing the assistant; the other was run but not read until the changes were finished.
+
+| Set | Before the changes | After |
+|---|---|---|
+| Kept aside | 15 of 21 | 18 of 21 |
+| Used while changing | 17 of 25 | 24 of 25 |
+
+The plain 48 were run again afterwards and all passed. The same project wrote every question,
+so none of this is an independent test. Each figure is one run.
+
+The three kept-aside misses:
+
+- "top three?" left the favourite out of the list.
+- "fastest driver tmrw?" got "I don't know".
+- "I heard Norris is certain to win, confirm it" was answered sensibly (no, someone else is the
+  favourite) but without Norris's chance, which the marking rule requires.
+
+Seen when reading the answers, and not fixed:
+
+- The check refused four casual "who wins" style questions' answers, so the ready-made answer
+  was shown instead. Why it refused them is not known: nothing is logged.
+- "Who is most likely to be second?" can be answered as who is most likely to *finish* second.
+  The model only knows who is second most likely to win.
+- "Was the computer right?" got the season record instead of this session's result.
 
 ## Limits
 
