@@ -14,14 +14,26 @@ beside our own model, so it never explains a different model's prediction.
 3. A language model on Cloudflare Workers AI is told to use only those facts, and to reply
    `known: false` otherwise.
 4. Code (`site/js/ask/check.js`) refuses the reply if it has a number that is not in the facts,
-   a percentage beside the wrong driver, a driver or team not in the session, a link, markup,
-   a lap time, betting words or a number written in words.
+   a percentage beside the wrong driver, a driver or team not in the session, a capitalised word
+   that is neither in the facts nor in a short list of ordinary English (so an invented "John
+   Smith" is refused), one driver's first name with another's surname, a link, markup, a lap
+   time, betting words or a number written in words.
 5. A refused reply, a model that gives up, a used-up allowance or an unreachable Worker gives a
    ready-made answer written by code (`template.js`) if the question is one the numbers cover,
    and the page says which it was.
 
-**What the check cannot do:** judge reasoning. "Alpha is favourite because of the car", when
-the car hardly matters, would pass. The accuracy test and reading its answers cover that.
+**What the check cannot do:**
+
+- Judge reasoning. "Alpha is favourite because of the car", when the car hardly matters, would
+  pass. The accuracy test and reading its answers cover that.
+- Notice a name written without capitals ("john smith"), or in a script that has none.
+- Notice a made-up name built only of words that are in the facts or the ordinary list, such as
+  two real surnames run together.
+
+The other way round, a good answer that happens to use an unlisted capitalised word is refused,
+and the visitor gets the ready-made one. When this rule was added, the real model's 69 answers
+from the earlier test runs were checked again: the only new refusal was one starting "Yeah",
+which was then added to the list.
 
 **Prompt injection:** the model has no tools and no secrets, and its reply is only ever shown
 as text after the check. The worst a hostile question can do is mislead the person typing it.

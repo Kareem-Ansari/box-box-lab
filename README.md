@@ -43,7 +43,7 @@ simulator names the champion no more often than the points leader does.
 - **Site:** plain HTML, CSS and JavaScript. The pit stop models run in the visitor's browser.
   Visitors can switch models and compare them.
 - **Ask a question:** a language model answers from the site's own numbers, and code rejects
-  answers with a name or number that is not in them.
+  answers with a number or a capitalised name that is not in them.
 - **Engineering:** tests, linting, dependency audit and CodeQL on GitHub Actions; hash-locked
   packages; browser and accessibility checks in three engines before publishing; an hourly
   check that rebuilds the site when new data appears (not yet seen on a live race weekend).
