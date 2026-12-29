@@ -61,7 +61,7 @@ Adding practice long runs to the tyre model cut the error from 0.370 to 0.364 se
 | Tried | Against | Outcome |
 |---|---|---|
 | Boosted trees, random forest, neural net for race odds | Logistic regression | No clear win on 2020-24 |
-| Boosted trees for likely pit stop | Logistic regression | AUC 0.849 against 0.848 |
+| Boosted trees for likely pit stop | Logistic regression | Stop at the end of this lap: AUC 0.846 for both |
 | LightGBM for qualifying | Weighted sum | No better |
 | Plackett-Luce ranking for race odds | Logistic regression | Clearly behind on score |
 
